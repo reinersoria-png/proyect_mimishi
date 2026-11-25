@@ -14,12 +14,12 @@
 
         <nav class="nav-links">
             <a href="{{ route('home') }}">Inicio</a>
-            <a href="{{ route('home') }}#productos">Productos</a>
+            <a href="{{ route('productos.index') }}">Productos</a>
             <a href="{{ route('nosotros') }}">Nosotros</a>
             <a href="{{ route('contacto') }}">Contacto</a>
         </nav>
 
-        <a href="{{ route('home') }}#productos" class="btn btn-orange">
+        <a href="{{ route('productos.index') }}" class="btn btn-orange">
             Ver tienda
         </a>
     </div>
@@ -61,7 +61,7 @@
                     de tus gatos.
                 </p>
                 <p>
-                    <a href="{{ route('home') }}#productos"
+                    <a href="{{ route('productos.index') }}"
                        style="color:#e87800;font-weight:bold;">
                         Explorar catálogo →
                     </a>
@@ -74,8 +74,7 @@
                 <p>
                     MIMISHI contempla entregas locales y
                     envíos por transportistas externos.
-                    El seguimiento de pedidos forma parte
-                    del desarrollo del sistema.
+                    Puedes consultar el estado de tus compras desde Mis pedidos.
                 </p>
             </article>
 
@@ -111,15 +110,13 @@
                 <span class="eyebrow">ATENCIÓN MIMISHI</span>
                 <h2>Queremos que compres con confianza</h2>
                 <p>
-                    Estamos desarrollando nuestros canales oficiales
-                    de atención y soporte al cliente.
+                    Si tienes una consulta sobre un pedido, registra una solicitud desde tu cuenta.
                 </p>
                 <p>
-                    Mientras tanto, puedes explorar nuestro
-                    catálogo y conocer más sobre la tienda.
+                    Podrás consultar la respuesta desde el mismo apartado.
                 </p>
-                <a href="{{ route('nosotros') }}" class="btn btn-orange">
-                    Conoce MIMISHI
+                <a href="{{ auth()->check() && auth()->user()->hasRole('Administrador') ? route('admin.reclamos.index') : route('reclamos.index') }}" class="btn btn-orange">
+                    Atención de reclamos
                 </a>
             </div>
 

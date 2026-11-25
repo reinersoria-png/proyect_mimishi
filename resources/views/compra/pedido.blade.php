@@ -1,57 +1,10 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pedido registrado | MIMISHI</title>
-    <style>
-        body { margin: 0; background: #fff7f0; color: #3c2417; font-family: Arial,sans-serif; }
-        header { padding: 22px 6%; background: #ff8a00; }
-        main { max-width: 780px; margin: 45px auto; padding: 0 20px; }
-        .card { background: white; border-radius: 18px; padding: 30px; }
-        .ok { color: #16803d; font-size: 28px; }
-        .item { padding: 12px 0; border-bottom: 1px solid #eee; }
-        .btn { display: inline-block; background: #ff8a00; color: white; padding: 13px 22px; border-radius: 9px; font-weight: bold; text-decoration: none; margin-top: 20px; }
-        .nota { background: #fff0df; padding: 15px; border-radius: 9px; }
-    </style>
-</head>
-<body>
-<header><h1>MIMISHI 🐱</h1></header>
-<main>
-    <div class="card">
-        <h2 class="ok">✓ ¡Pedido registrado!</h2>
-
-        <p><strong>Número:</strong> {{ $datosPedido->numero_pedido }}</p>
-        <p><strong>Estado:</strong> Pendiente de pago</p>
-        <p><strong>Destinatario:</strong> {{ $datosPedido->destinatario }}</p>
-        <p>
-            <strong>Entrega:</strong>
-            {{ $datosPedido->direccion_entrega }},
-            {{ $datosPedido->distrito_entrega }},
-            {{ $datosPedido->provincia_entrega }}
-        </p>
-
-        <h3>Productos solicitados</h3>
-
-        @foreach($detalles as $detalle)
-            <div class="item">
-                {{ $detalle->nombre_producto }}
-                × {{ $detalle->cantidad }}
-                — S/ {{ number_format((float)$detalle->subtotal, 2) }}
-            </div>
-        @endforeach
-
-        <h2>Total provisional: S/ {{ number_format((float)$datosPedido->total, 2) }}</h2>
-
-        <p class="nota">
-            Este pedido se registró en MySQL, pero aún no se ha pagado.
-            El envío definitivo y el pago se implementarán en una etapa posterior.
-        </p>
-
-        <a href="{{ route('home') }}" class="btn">
-            Volver a la tienda
-        </a>
-    </div>
-</main>
-</body>
-</html>
+@extends('layouts.app')
+@section('title','Detalle de pedido')
+@section('content')
+<p class="kicker">Mis pedidos</p><h1>{{ $datosPedido->numero_pedido }}</h1><span class="status">{{ ucfirst(str_replace('_',' ',$datosPedido->estado)) }}</span>
+<div class="cart-layout" style="margin-top:20px"><section class="panel"><h2>Productos</h2>@foreach($detalles as $d)<div class="receipt-line"><span>{{ $d->nombre_producto }} × {{ $d->cantidad }}</span><strong>S/ {{ number_format($d->subtotal,2) }}</strong></div>@endforeach<hr><h2>Entrega</h2><p>{{ $datosPedido->destinatario }} · {{ $datosPedido->telefono_entrega }}</p><p>{{ $datosPedido->direccion_entrega }}, {{ $datosPedido->distrito_entrega }}, {{ $datosPedido->provincia_entrega }}, {{ $datosPedido->departamento_entrega }}</p>@if($envio)<p><a class="btn" href="{{ route('pedidos.seguimiento',$datosPedido->id) }}">Seguir mi entrega →</a></p><p><strong>Código:</strong> {{ $envio->codigo_seguimiento }}</p><p><strong>Estado del envío:</strong> {{ ucfirst(str_replace('_',' ',$envio->estado)) }}</p>@if($reserva)<p><strong>Horario:</strong> {{ \Illuminate\Support\Carbon::parse($reserva->fecha)->format('d/m/Y') }} · {{ substr($reserva->hora_inicio,0,5) }} – {{ substr($reserva->hora_fin,0,5) }}</p>@endif @endif<hr><h2>Historial del pedido</h2>@foreach($historial as $evento)<div class="receipt-line"><span>{{ ucfirst(str_replace('_',' ',$evento->estado_nuevo)) }} · {{ $evento->observacion }}</span><small>{{ \Illuminate\Support\Carbon::parse($evento->created_at)->setTimezone('America/Lima')->format('d/m/Y H:i') }}</small></div>@endforeach</section><aside class="panel summary"><h2>Resumen</h2><div class="receipt-line"><span>Subtotal</span><strong>S/ {{ number_format($datosPedido->subtotal,2) }}</strong></div><div class="receipt-line"><span>Envío</span><strong>S/ {{ number_format($datosPedido->costo_envio,2) }}</strong></div><p class="price">S/ {{ number_format($datosPedido->total,2) }}</p>@if($datosPedido->estado==='pendiente_pago')<p class="muted">El importe definitivo se confirma en el pago.</p><a class="btn" href="{{ route('compra.pago',$datosPedido->id) }}">Continuar al pago</a>@endif @if($comprobante)<a class="btn" href="{{ route('compra.comprobante',$datosPedido->id) }}">Ver comprobante</a>@endif <a class="btn outline" href="{{ route('pedidos.index') }}" style="margin-top:12px">Volver a mis pedidos</a></aside></div>
+@if($reembolso)<section class="panel" style="margin-top:20px"><h2>Reembolso</h2><p>Estado: {{ ucfirst($reembolso->estado) }} · S/ {{ number_format($reembolso->monto,2) }}</p><p class="muted">No se realizan movimientos bancarios reales.</p></section>@endif
+@if(!$datosPedido->fecha_cancelacion && in_array($datosPedido->estado,['pendiente_pago','pagado','en_preparacion','listo_despacho']) && !$envio?->fecha_despacho)
+<section class="panel" style="margin-top:20px"><h2>Cancelar pedido</h2><p class="muted">Disponible antes del despacho. Si ya pagaste, se solicitará un reembolso.</p><form method="POST" action="{{ route('pedidos.cancelar',$datosPedido->id) }}" onsubmit="return confirm('¿Confirmas la cancelación?')">@csrf<label for="motivo">Motivo</label><textarea id="motivo" name="motivo" maxlength="500" required>{{ old('motivo') }}</textarea><button class="btn outline" type="submit">Cancelar pedido</button></form></section>
+@endif
+@endsection

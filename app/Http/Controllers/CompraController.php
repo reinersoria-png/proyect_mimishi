@@ -11,6 +11,7 @@ class CompraController extends Controller
 {
     private function articulos(int $userId)
     {
+        $oferta=\App\Support\PrecioPromocional::consulta();
         return DB::table('carrito_detalles as cd')
             ->join('carritos as c', 'c.id', '=', 'cd.carrito_id')
             ->join('productos as p', 'p.id', '=', 'cd.producto_id')
@@ -22,12 +23,14 @@ class CompraController extends Controller
                 'p.id as producto_id',
                 'p.nombre',
                 'p.sku',
-                'p.precio',
+                'p.precio as precio_normal',
                 'p.estado',
                 'cat.estado as categoria_activa',
                 'cd.cantidad',
                 'i.stock_actual'
             )
+            ->selectRaw(\App\Support\PrecioPromocional::expresion($oferta).' as precio', $oferta->getBindings())
+            ->addSelect(['imagen' => DB::table('producto_imagenes as pi')->select('pi.ruta_imagen')->whereColumn('pi.producto_id', 'p.id')->orderByDesc('pi.es_principal')->orderBy('pi.orden')->orderBy('pi.id')->limit(1)])
             ->orderBy('p.id')
             ->get();
     }
@@ -125,18 +128,32 @@ class CompraController extends Controller
         return view('compra.carrito', compact('articulos', 'subtotal'));
     }
 
+    public function actualizar(Request $request, int $detalle)
+    {
+        $datos = $request->validate(['cantidad' => 'required|integer|min:1|max:100']);
+        DB::transaction(function () use ($request, $detalle, $datos) {
+            $carrito = DB::table('carritos')->where('user_id', $request->user()->id)->lockForUpdate()->first();
+            abort_unless($carrito, 404);
+            $item = DB::table('carrito_detalles')->where('carrito_id', $carrito->id)->where('id', $detalle)->firstOrFail();
+            $producto = DB::table('productos')->where('id', $item->producto_id)->firstOrFail();
+            $stock = DB::table('inventarios')->where('producto_id', $producto->id)->value('stock_actual') ?? 0;
+            if (!$producto->estado || !DB::table('categorias')->where('id', $producto->categoria_id)->where('estado', true)->exists() || $datos['cantidad'] > $stock) {
+                throw ValidationException::withMessages(['cantidad' => 'El producto no está disponible en la cantidad solicitada.']);
+            }
+            DB::table('carrito_detalles')->where('id', $item->id)->update(['cantidad' => $datos['cantidad'], 'updated_at' => now()]);
+        });
+        return redirect()->route('carrito.index')->with('success', 'Cantidad actualizada.');
+    }
+
     public function quitar(Request $request, int $detalle)
     {
-        DB::table('carrito_detalles')
-            ->where('id', $detalle)
-            ->whereIn('carrito_id', function ($query) use ($request) {
-                $query->select('id')
-                    ->from('carritos')
-                    ->where('user_id', $request->user()->id);
-            })
-            ->delete();
-
-        return redirect()->route('carrito.index');
+        DB::transaction(function () use ($request, $detalle) {
+            $carrito = DB::table('carritos')->where('user_id', $request->user()->id)->lockForUpdate()->first();
+            abort_unless($carrito, 404);
+            $eliminados = DB::table('carrito_detalles')->where('carrito_id', $carrito->id)->where('id', $detalle)->delete();
+            abort_unless($eliminados, 404);
+        });
+        return redirect()->route('carrito.index')->with('success', 'Producto retirado del carrito.');
     }
 
     public function checkout(Request $request)
@@ -149,7 +166,13 @@ class CompraController extends Controller
 
         $subtotal = $this->subtotal($articulos) / 100;
 
-        return view('compra.checkout', compact('articulos', 'subtotal'));
+        if ($articulos->contains(fn ($a) => !$a->estado || !$a->categoria_activa || ($a->stock_actual ?? 0) < $a->cantidad)) {
+            return redirect()->route('carrito.index')->withErrors(['carrito' => 'Revisa la disponibilidad de los productos antes de continuar.']);
+        }
+
+        $zonas = DB::table('zonas_entrega')->where('activo', true)->whereNull('distrito')->orderBy('nombre')->get();
+        $direccion = DB::table('direcciones')->where('user_id', $request->user()->id)->first();
+        return view('compra.checkout', compact('articulos', 'subtotal', 'zonas', 'direccion'));
     }
 
     public function confirmar(Request $request)
@@ -157,12 +180,11 @@ class CompraController extends Controller
         $datos = $request->validate([
             'destinatario' => ['required', 'string', 'max:150'],
             'telefono_entrega' => ['required', 'string', 'max:20'],
-            'departamento_entrega' => ['required', 'string', 'max:100'],
-            'provincia_entrega' => ['required', 'string', 'max:100'],
+            'zona_id' => ['required', 'integer', 'exists:zonas_entrega,id'],
             'distrito_entrega' => ['required', 'string', 'max:100'],
             'direccion_entrega' => ['required', 'string', 'max:255'],
             'referencia_entrega' => ['nullable', 'string', 'max:255'],
-            'observaciones' => ['nullable', 'string'],
+            'observaciones' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $pedidoId = DB::transaction(function () use ($request, $datos) {
@@ -205,6 +227,10 @@ class CompraController extends Controller
                 }
             }
 
+            $zona = DB::table('zonas_entrega')->where('id', $datos['zona_id'])->where('activo', true)->whereNull('distrito')->first();
+            if (!$zona) {
+                throw ValidationException::withMessages(['zona_id' => 'Selecciona una zona de entrega disponible.']);
+            }
             $centimos = $this->subtotal($articulos);
             $subtotal = number_format($centimos / 100, 2, '.', '');
 
@@ -213,13 +239,13 @@ class CompraController extends Controller
                 'user_id' => $request->user()->id,
                 'subtotal' => $subtotal,
                 'descuento' => 0,
-                'costo_envio' => 0,
-                'total' => $subtotal,
+                'costo_envio' => $zona->costo_envio,
+                'total' => ($centimos + (int) round($zona->costo_envio * 100)) / 100,
                 'estado' => 'pendiente_pago',
                 'destinatario' => $datos['destinatario'],
                 'telefono_entrega' => $datos['telefono_entrega'],
-                'departamento_entrega' => $datos['departamento_entrega'],
-                'provincia_entrega' => $datos['provincia_entrega'],
+                'departamento_entrega' => $zona->departamento,
+                'provincia_entrega' => $zona->provincia,
                 'distrito_entrega' => $datos['distrito_entrega'],
                 'direccion_entrega' => $datos['direccion_entrega'],
                 'referencia_entrega' => $datos['referencia_entrega'] ?? null,
@@ -258,14 +284,17 @@ class CompraController extends Controller
                 'updated_at' => now(),
             ]);
 
-            DB::table('carrito_detalles')
-                ->where('carrito_id', $carrito->id)
-                ->delete();
+            DB::table('direcciones')->updateOrInsert(['user_id' => $request->user()->id], [
+                'departamento' => $zona->departamento, 'provincia' => $zona->provincia,
+                'distrito' => $datos['distrito_entrega'], 'direccion' => $datos['direccion_entrega'],
+                'referencia' => $datos['referencia_entrega'] ?? null, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('carrito_detalles')->where('carrito_id', $carrito->id)->delete();
 
             return $pedidoId;
         });
 
-        return redirect()->route('pedidos.ver', $pedidoId);
+        return redirect()->route('compra.pago', $pedidoId);
     }
 
     public function verPedido(Request $request, int $pedido)
@@ -279,6 +308,11 @@ class CompraController extends Controller
             ->where('pedido_id', $pedido)
             ->get();
 
-        return view('compra.pedido', compact('datosPedido', 'detalles'));
+        $envio = DB::table('envios')->where('pedido_id', $pedido)->first();
+        $reserva = $envio ? DB::table('reservas_entrega as r')->join('horarios_entrega as h', 'h.id', '=', 'r.horario_entrega_id')->where('r.envio_id', $envio->id)->whereIn('r.estado', ['reservada', 'completada'])->select('h.fecha','h.hora_inicio','h.hora_fin')->latest('r.id')->first() : null;
+        $comprobante = DB::table('comprobantes')->where('pedido_id', $pedido)->first();
+        $historial = DB::table('pedido_estados')->where('pedido_id', $pedido)->orderBy('id')->get();
+        $reembolso=DB::table('reembolsos as r')->join('pagos as p','p.id','=','r.pago_id')->where('p.pedido_id',$pedido)->select('r.*')->latest('r.id')->first();
+        return view('compra.pedido', compact('datosPedido', 'detalles', 'envio', 'reserva', 'comprobante', 'historial','reembolso'));
     }
 }

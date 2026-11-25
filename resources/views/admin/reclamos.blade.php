@@ -1,0 +1,5 @@
+@extends('layouts.admin')
+@section('title','Atención de reclamos')
+@section('content')
+@forelse($reclamos as $r)<section class="card"><h2>{{ $r->numero_reclamo }} · {{ ucfirst($r->tipo) }}</h2><span class="pill">{{ str_replace('_',' ',$r->estado) }}</span><p>Cliente: {{ $r->nombre_cliente }} · {{ $r->email }}</p><p>Pedido: {{ $r->numero_pedido }}</p><p><strong>Descripción:</strong> {{ $r->descripcion }}</p><p><strong>Solución solicitada:</strong> {{ $r->pedido_cliente }}</p>@if($r->estado!=='resuelto')<form method="POST" action="{{ route('admin.reclamos.update',$r->id) }}">@csrf @method('PATCH')<label>Estado<select name="estado"><option value="en_revision">En revisión</option><option value="resuelto">Resuelto</option></select></label><label>Respuesta<textarea name="respuesta" maxlength="2000" required>{{ $r->respuesta }}</textarea></label><button class="btn">Guardar respuesta</button></form>@else<p><strong>Respuesta:</strong> {{ $r->respuesta }}</p>@endif</section>@empty<div class="card">No hay reclamos registrados.</div>@endforelse{{ $reclamos->links() }}
+@endsection

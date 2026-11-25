@@ -1,0 +1,7 @@
+@extends('layouts.admin')
+@section('title','Promociones')
+@section('content')
+<p>Las ofertas vigentes se aplican automáticamente al catálogo y a los nuevos pedidos.</p><a class="btn" href="{{ route('admin.promociones.create') }}">Nueva promoción</a>
+<div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Vigencia (Perú)</th><th>Productos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@forelse($promociones as $p)<tr><td>{{ $p->nombre }}</td><td>{{ $p->fecha_inicio->setTimezone('America/Lima')->format('d/m/Y H:i') }} – {{ $p->fecha_fin->setTimezone('America/Lima')->format('d/m/Y H:i') }}</td><td>@foreach($p->productos as $prod)<div>{{ $prod->nombre }}: S/ {{ number_format($prod->pivot->precio_promocional,2) }}</div>@endforeach</td><td>{{ !$p->estado?'Inactiva':($p->fecha_inicio->isFuture()?'Programada':($p->fecha_fin->isPast()?'Vencida':'Vigente')) }}</td><td><a class="btn secondary" href="{{ route('admin.promociones.edit',$p) }}">Editar</a>@if($p->estado)<form method="POST" action="{{ route('admin.promociones.destroy',$p) }}">@csrf @method('DELETE')<button class="secondary">Desactivar</button></form>@endif</td></tr>@empty<tr><td colspan="5">No hay promociones.</td></tr>@endforelse</tbody></table></div>{{ $promociones->links() }}
+@endsection

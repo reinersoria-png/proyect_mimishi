@@ -14,7 +14,7 @@
             align-items: center;
             justify-content: center;
             background: #fff7f0;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             color: #3c2417;
             padding: 20px;
         }
@@ -88,7 +88,13 @@
         <h2>Bienvenido de nuevo</h2>
         <p>Ingresa a tu cuenta para continuar.</p>
 
-        <div id="mensaje-error" class="error" hidden></div>
+        @if ($errors->any())
+            <div class="error" role="alert">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
         <form id="loginForm" method="POST" action="{{ route('login') }}">
             @csrf
@@ -98,6 +104,7 @@
                 type="email"
                 id="email"
                 name="email"
+                value="{{ old('email') }}"
                 required
                 autocomplete="email"
             >
@@ -114,40 +121,9 @@
             <button type="submit">Iniciar sesión</button>
         </form>
 
-        <a class="volver" href="/">Volver al inicio</a>
+        <a class="volver" href="{{ route('registro.form') }}">¿No tienes cuenta? Regístrate</a>
+        <a class="volver" href="{{ route('home') }}">Volver al inicio</a>
     </div>
 
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', async function (event) {
-            event.preventDefault();
-
-            const error = document.getElementById('mensaje-error');
-            error.hidden = true;
-
-            try {
-                const response = await fetch(this.action, {
-                    method: 'POST',
-                    body: new FormData(this),
-                    credentials: 'same-origin',
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-
-                if (response.ok) {
-                    window.location.href = '/admin/categorias';
-                    return;
-                }
-
-                const data = await response.json();
-
-                error.textContent = data.message || 'No se pudo iniciar sesión.';
-                error.hidden = false;
-            } catch (e) {
-                error.textContent = 'Error de conexión. Inténtalo nuevamente.';
-                error.hidden = false;
-            }
-        });
-    </script>
 </body>
 </html>

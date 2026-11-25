@@ -1,125 +1,8 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar categoría | MIMISHI</title>
+@extends('layouts.admin')
+@section('title', 'Editar categoría')
+@section('content')
 
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #fff7f0;
-            color: #3c2417;
-        }
-
-        header {
-            background: #ff8a00;
-            padding: 22px 6%;
-            color: white;
-        }
-
-        header h1 { margin: 0; }
-
-        main {
-            max-width: 750px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 5px 20px #3c241714;
-        }
-
-        h2 { margin-top: 0; }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin: 18px 0 8px;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd0c5;
-            border-radius: 9px;
-            font: inherit;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: 2px solid #ffad27;
-            border-color: #ff8a00;
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .imagen-actual {
-            width: 120px;
-            height: 120px;
-            object-fit: cover;
-            border-radius: 12px;
-            display: block;
-            margin: 10px 0;
-        }
-
-        .actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 25px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 12px 20px;
-            border-radius: 9px;
-            text-decoration: none;
-            font-weight: bold;
-            border: 0;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .btn-primary {
-            background: #ff8a00;
-            color: white;
-        }
-
-        .btn-secondary {
-            background: #f1e8e1;
-            color: #3c2417;
-        }
-
-        .error {
-            color: #b42318;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-        .alert-error {
-            background: #fff0ee;
-            color: #b42318;
-            padding: 15px;
-            border-radius: 9px;
-        }
-    </style>
-</head>
-
-<body>
-    <header>
-        <h1>MIMISHI | Administración</h1>
-    </header>
-
-    <main>
-        <div class="card">
+        <div class="card formcard">
             <h2>Editar categoría</h2>
             <p>Modifica los datos de la categoría seleccionada.</p>
 
@@ -143,7 +26,7 @@
                     id="nombre"
                     name="nombre"
                     value="{{ old('nombre', $categoria->nombre) }}"
-                    maxlength="150"
+                    maxlength="100"
                     required
                 >
                 @error('nombre')
@@ -215,6 +98,5 @@
                 </div>
             </form>
         </div>
-    </main>
-</body>
-</html>
+    
+@endsection

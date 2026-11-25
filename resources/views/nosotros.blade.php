@@ -14,12 +14,12 @@
 
         <nav class="nav-links">
             <a href="{{ route('home') }}">Inicio</a>
-            <a href="{{ route('home') }}#productos">Productos</a>
+            <a href="{{ route('productos.index') }}">Productos</a>
             <a href="{{ route('nosotros') }}">Nosotros</a>
             <a href="{{ route('contacto') }}">Contacto</a>
         </nav>
 
-        <a href="{{ route('home') }}#productos" class="btn btn-orange">
+        <a href="{{ route('productos.index') }}" class="btn btn-orange">
             Explorar tienda
         </a>
     </div>
@@ -34,7 +34,7 @@
                 En MIMISHI creemos que cada gato merece
                 cuidado, diversión y muchísimo amor.
             </p>
-            <a href="{{ route('home') }}#productos" class="btn">
+            <a href="{{ route('productos.index') }}" class="btn">
                 Descubrir productos
             </a>
         </div>
@@ -116,7 +116,7 @@
 <section class="cta">
     <h2>Tu michi merece lo mejor 🐾</h2>
     <p>Explora nuestras categorías y encuentra algo especial.</p>
-    <a href="{{ route('home') }}#productos" class="btn btn-orange">
+    <a href="{{ route('productos.index') }}" class="btn btn-orange">
         Ver productos
     </a>
 </section>

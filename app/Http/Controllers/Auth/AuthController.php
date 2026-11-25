@@ -18,32 +18,27 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'telefono' => ['nullable', 'string', 'max:20'],
+            'telefono' => ['required', 'string', 'max:20'],
         ]);
 
-        $cliente = Role::where('nombre', 'Cliente')
-            ->where('estado', true)
-            ->firstOrFail();
+        $cliente = Role::where('nombre', 'Cliente')->where('estado', true)->firstOrFail();
 
-        DB::transaction(function () use ($datos, $cliente, &$user) {
+        $user = DB::transaction(function () use ($datos, $cliente) {
             $user = User::create([
                 'name' => $datos['name'],
                 'email' => $datos['email'],
                 'password' => $datos['password'],
-                'telefono' => $datos['telefono'] ?? null,
+                'telefono' => $datos['telefono'],
                 'estado' => true,
             ]);
-
             $user->roles()->attach($cliente->id);
+            return $user;
         });
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return response()->json([
-            'message' => 'Registro exitoso',
-            'user' => $user->only('id', 'name', 'email'),
-        ], 201);
+        return redirect()->route('home');
     }
 
     public function login(Request $request)
@@ -52,7 +47,6 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-
         $credenciales['estado'] = true;
 
         if (!Auth::attempt($credenciales)) {
@@ -61,23 +55,29 @@ class AuthController extends Controller
             ]);
         }
 
+        $user = $request->user();
+        if (!$user->hasRole('Administrador') && !$user->hasRole('Cliente')) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            throw ValidationException::withMessages([
+                'email' => 'La cuenta no tiene un rol activo.',
+            ]);
+        }
+
         $request->session()->regenerate();
 
-        return response()->json([
-            'message' => 'Inicio de sesión exitoso',
-            'user' => Auth::user()->only('id', 'name', 'email'),
-        ]);
+        return $user->hasRole('Administrador')
+            ? redirect()->route('admin.dashboard')
+            : redirect()->intended(route('home'));
     }
 
     public function logout(Request $request)
     {
         Auth::logout();
-
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json([
-            'message' => 'Sesión cerrada correctamente',
-        ]);
+        return redirect()->route('home');
     }
 }

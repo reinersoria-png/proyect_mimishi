@@ -19,4 +19,9 @@ class Categoria extends Model
     protected $casts = [
         'estado' => 'boolean',
     ];
+
+    public function productos()
+    {
+        return $this->hasMany(Producto::class, 'categoria_id');
+    }
 }

@@ -381,7 +381,7 @@
             border: 1px solid rgba(255, 138, 0, 0.35); padding: 6px 16px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.6px;
         }
 
-        /* SECCIÓN COVERFLOW ESCALONADO: PRODUCTOS MÁS COMPRADOS POR CATEGORÍA */
+        /* SECCIÓN COVERFLOW ESCALONADO: PRODUCTOS DESTACADOS POR CATEGORÍA */
         .featured-coverflow-section {
             position: relative;
             width: 100%;
@@ -883,14 +883,20 @@
             <img src="{{ asset('images/LogoMimishi.png') }}" alt="MIMISHI">
         </a>
         <div class="navlinks">
+            <a href="{{ route('productos.index') }}">Catálogo</a>
+            <a href="{{ route('nosotros') }}">Nosotros</a>
+            <a href="{{ route('contacto') }}">Contacto</a>
             @guest
                 <a href="{{ route('login.form') }}">Ingresar</a>
                 <a href="{{ route('registro.form') }}" class="btn btn-orange">Crear cuenta</a>
             @endguest
             @auth
-                <a href="{{ route('carrito.index') }}" class="carrito-link">🛒 Mi carrito</a>
-                @if(auth()->user()->hasPermission('productos.gestionar'))
-                    <a href="{{ route('admin.productos.index') }}">Administración</a>
+                @if(auth()->user()->hasRole('Administrador'))
+                    <a href="{{ route('admin.dashboard') }}">Administración</a>
+                @else
+                    <a href="{{ route('pedidos.index') }}">Mis pedidos</a>
+                    <a href="{{ route('perfil.edit') }}">Mi perfil</a>
+                    <a href="{{ route('carrito.index') }}" class="carrito-link">🛒 Mi carrito</a>
                 @endif
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -921,33 +927,19 @@
                 <h4 class="mega-heading">Por categoría</h4>
                 <div class="mega-cat-cols">
                     <ul class="mega-list">
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Alimentos</span></a></li>
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Arena y areneros</span></a></li>
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Antipulgas y salud</span></a></li>
-                    </ul>
-                    <ul class="mega-list">
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Rascadores y juguetes</span></a></li>
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Camas y transportadores</span></a></li>
-                        <li><a href="#categorias" class="mega-link"><span class="paw-bullet">🐾</span><span>Accesorios e higiene</span></a></li>
+                        @foreach($categorias as $categoria)
+                            <li><a href="{{ route('productos.index', ['categoria' => $categoria->id]) }}" class="mega-link"><span class="paw-bullet">🐾</span>{{ $categoria->nombre }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
             </div>
-
-            <!-- Columna 2: Los más buscados (vacío por ahora para alimentarse dinámicamente de las búsquedas) -->
             <div>
-                <h4 class="mega-heading">Los más buscados</h4>
-                <ul class="mega-list" id="losMasBuscadosList">
-                    @if(isset($masBuscados) && count($masBuscados) > 0)
-                        @foreach($masBuscados as $busqueda)
-                            <li>
-                                <a href="#productos" class="mega-link">
-                                    <span class="paw-bullet">🐾</span>
-                                    <span>{{ $busqueda }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    @endif
-                </ul>
+                <h4 class="mega-heading">Explora la tienda</h4>
+                <form action="{{ route('productos.index') }}" method="GET">
+                    <input name="buscar" placeholder="Buscar productos" aria-label="Buscar productos" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;">
+                    <button type="submit" class="btn btn-orange">Buscar</button>
+                </form>
+                <a class="pill" href="{{ route('productos.index') }}">Ver todos los productos</a>
             </div>
 
             <!-- Columna 3: Banners promocionales -->
@@ -964,7 +956,7 @@
                         <span style="font-size:12px; font-weight:700; display:block;">Lo mejor en</span>
                         <h5 style="font-size:18px; margin:2px 0 0;">ACCESORIOS</h5>
                     </div>
-                    <span class="mega-promo-badge">12%<br>DSCTO</span>
+                    <span class="mega-promo-emoji">🐾</span>
                 </a>
             </div>
         </div>
@@ -978,9 +970,9 @@
             </div>
             @foreach([
                 ['Diversión asegurada', 'Juguetes interactivos y rascadores', 'Mantén activo a tu felino y protege tus muebles con nuestros rascadores resistentes.', '#productos', 'VER JUGUETES', '🧶', 'NUEVO'],
-                ['Descanso premium', 'Camas suaves y cuevas acogedoras', 'El rincón perfecto para las 16 horas diarias de siesta que tu gato merece.', '#productos', 'EXPLORAR CAMAS', '🛌', 'TOP VENTAS'],
-                ['Estilo y seguridad', 'Collares, placas y arneses', 'Diseños cómodos y seguros para que tu michi luzca increíble en casa o de paseo.', '#categorias', 'VER CATEGORÍAS', '🎀', '2x1'],
-                ['Alimentación saludable', 'Comederos ergonómicos y snacks', 'Cuida su postura y premia su buen comportamiento con lo mejor de MIMISHI.', '#productos', 'DESCUBRIR MÁS', '🐟', 'ENVÍO RÁPIDO']
+                ['Descanso premium', 'Camas suaves y cuevas acogedoras', 'El rincón perfecto para las 16 horas diarias de siesta que tu gato merece.', '#productos', 'EXPLORAR CAMAS', '🛌', 'DESCUBRE'],
+                ['Estilo y seguridad', 'Collares, placas y arneses', 'Diseños cómodos y seguros para que tu michi luzca increíble en casa o de paseo.', '#categorias', 'VER CATEGORÍAS', '🎀', 'PARA TU MICHI'],
+                ['Alimentación saludable', 'Comederos ergonómicos y snacks', 'Cuida su postura y premia su buen comportamiento con lo mejor de MIMISHI.', '#productos', 'DESCUBRIR MÁS', '🐟', 'MIMISHI']
             ] as [$tag, $titulo, $desc, $link, $btnText, $emoji, $badge])
                 <div class="slide">
                     <div class="slide-content">
@@ -1040,32 +1032,18 @@
     <section id="categorias">
         <h2 class="categories-title">DESCUBRIR POR CATEGORÍA</h2>
         <div class="categories-grid">
-            @foreach([
-                ['alimentos.png', '🥫', 'ALIMENTOS'],
-                ['arenas-areneros.png', '📦', 'ARENAS Y ARENEROS'],
-                ['antipulgas-salud.png', '💊', 'ANTIPULGAS Y SALUD'],
-                ['rascadores-juguetes.png', '🧶', 'RASCADORES Y JUGUETES'],
-                ['camas-transportadores.png', '🛏️', 'CAMAS Y TRANSPORTADORES'],
-                ['accesorios-higiene.png', '🎀', 'ACCESORIOS E HIGIENE'],
-            ] as [$img, $emoji, $nombre])
-                <a href="#productos" class="category-card">
-                    <div class="category-media">
-                        <img src="{{ asset('images/categorias/' . $img) }}" alt="{{ $nombre }}"
-                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                        <span class="category-fallback-icon" style="display:none;">{{ $emoji }}</span>
-                    </div>
-                    <span class="category-name">{{ $nombre }}</span>
+            @forelse($categorias as $categoria)
+                @php
+$emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Juguetes'=>'🧶','Camas'=>'🛏️','Accesorios'=>'🎀'][$categoria->nombre] ?? '🐾';
+@endphp
+                <a href="{{ route('productos.index', ['categoria'=>$categoria->id]) }}" class="category-card">
+                    <div class="category-media"><span class="category-fallback-icon">{{ $emoji }}</span></div>
+                    <span class="category-name">{{ $categoria->nombre }}</span>
                 </a>
-            @endforeach
+            @empty
+                <p>Pronto tendremos categorías disponibles.</p>
+            @endforelse
         </div>
-
-        @if(isset($categorias) && $categorias->isNotEmpty())
-            <div style="margin-top: 22px;">
-                @foreach($categorias as $categoria)
-                    <span class="pill">{{ $categoria->nombre }}</span>
-                @endforeach
-            </div>
-        @endif
     </section>
 
     <!-- GUÍA Y BLOG FELINO -->
@@ -1101,73 +1079,29 @@
         </div>
     </div>
 
-    <!-- PRODUCTOS MÁS COMPRADOS POR CATEGORÍA (ESTILO COVERFLOW ESCALONADO) -->
+    <!-- PRODUCTOS DESTACADOS POR CATEGORÍA (ESTILO COVERFLOW ESCALONADO) -->
     <section class="featured-coverflow-section" id="productos">
         <div class="featured-coverflow-header">
-            <h2 class="featured-coverflow-title">PRODUCTOS MÁS COMPRADOS</h2>
+            <h2 class="featured-coverflow-title">PRODUCTOS DESTACADOS</h2>
         </div>
 
         @php
-            $masComprados = [
-                [
-                    'categoria' => 'Alimentos',
-                    'producto'  => 'N&D Prime Pollo y Granada 1.5kg',
-                    'desc'      => 'Nutrición natural libre de granos para gatos adultos.',
-                    'precio'    => 'S/ 89.90',
-                    'imagen'    => 'top-alimentos.jpg',
-                    'emoji'     => '🥫',
-                ],
-                [
-                    'categoria' => 'Arena y Areneros',
-                    'producto'  => 'Arena Bentonita Ultra Aglomerante 10kg',
-                    'desc'      => 'Control total de olores y cero polvo en casa.',
-                    'precio'    => 'S/ 45.00',
-                    'imagen'    => 'top-arenas.jpg',
-                    'emoji'     => '📦',
-                ],
-                [
-                    'categoria' => 'Antipulgas y Salud',
-                    'producto'  => 'Pipeta Antipulgas Protección Total',
-                    'desc'      => 'Elimina pulgas y ácaros durante 30 días continuos.',
-                    'precio'    => 'S/ 48.00',
-                    'imagen'    => 'top-antipulgas.jpg',
-                    'emoji'     => '💊',
-                ],
-                [
-                    'categoria' => 'Rascadores y Juguetes',
-                    'producto'  => 'Torre Rascador de Madera + Cueva',
-                    'desc'      => 'Postes de sisal natural y plataformas de descanso.',
-                    'precio'    => 'S/ 189.00',
-                    'imagen'    => 'top-rascadores.jpg',
-                    'emoji'     => '🧶',
-                ],
-                [
-                    'categoria' => 'Camas y Transportadores',
-                    'producto'  => 'Cama Cueva Felpa Suave + Mochila',
-                    'desc'      => 'Máximo confort para siestas y salidas seguras.',
-                    'precio'    => 'S/ 119.00',
-                    'imagen'    => 'top-camas.jpg',
-                    'emoji'     => '🛏️',
-                ],
-                [
-                    'categoria' => 'Accesorios e Higiene',
-                    'producto'  => 'Fuente Bebedero Automática PETKIT',
-                    'desc'      => 'Agua filtrada y en movimiento las 24 horas.',
-                    'precio'    => 'S/ 159.00',
-                    'imagen'    => 'top-accesorios.jpg',
-                    'emoji'     => '🎀',
-                ],
-            ];
+            $masComprados = $productos->map(fn ($p) => [
+                'id'=>$p->id, 'categoria'=>$p->categoria_nombre,
+                'producto'=>$p->nombre, 'desc'=>\Illuminate\Support\Str::limit($p->descripcion ?? '', 80),
+                'precio'=>'S/ '.number_format((float)$p->precio, 2), 'imagen'=>$p->imagen, 'emoji'=>'🐾',
+            ])->values();
         @endphp
-
+        @if($masComprados->isNotEmpty())
         <div class="coverflow-stage" id="coverflowStage">
             <button type="button" class="cf-nav-btn prev" id="cfPrev" aria-label="Anterior">&#10094;</button>
 
             @foreach($masComprados as $idx => $item)
                 <article class="cf-card" data-index="{{ $idx }}">
-                    <img src="{{ asset('images/mas-comprados/' . $item['imagen']) }}" alt="{{ $item['producto'] }}"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="cf-card-fallback" style="display:none;">
+                    @if($item['imagen'])
+                    <img src="{{ asset('storage/' . $item['imagen']) }}" alt="{{ $item['producto'] }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    @endif
+                    <div class="cf-card-fallback" style="display:{{ $item['imagen'] ? 'none' : 'flex' }};">
                         <span class="cf-card-emoji">{{ $item['emoji'] }}</span>
                     </div>
 
@@ -1178,7 +1112,7 @@
                             <p>{{ $item['desc'] }}</p>
                             <div class="cf-card-bottom">
                                 <span class="cf-price">{{ $item['precio'] }}</span>
-                                <a href="#categorias" class="cf-cta">Ver categoría</a>
+                                <a href="{{ route('productos.show', $item['id']) }}" class="cf-cta">Ver producto</a>
                             </div>
                         </div>
                     </div>
@@ -1190,11 +1124,15 @@
 
         <div class="cf-category-tabs" id="cfTabs">
             @foreach($masComprados as $idx => $item)
-                <button type="button" class="cf-tab {{ $idx === 3 ? 'active' : '' }}" data-index="{{ $idx }}">
+                <button type="button" class="cf-tab {{ $idx === min(3, $masComprados->count()-1) ? 'active' : '' }}" data-index="{{ $idx }}">
                     {{ $item['categoria'] }}
                 </button>
             @endforeach
         </div>
+        @else
+            <p style="text-align:center;padding:30px;">Pronto tendremos productos disponibles.</p>
+        @endif
+        <div style="text-align:center;margin-top:24px;"><a href="{{ route('productos.index') }}" class="btn btn-orange">Ver catálogo completo</a></div>
     </section>
 
     <!-- FOOTER E-COMMERCE MIMISHI -->
@@ -1208,7 +1146,7 @@
                     <ul>
                         <li><a href="{{ route('nosotros') }}">Quiénes somos</a></li>
                         <li><a href="{{ route('contacto') }}">Contáctanos</a></li>
-                        <li><a href="#preguntas-frecuentes">Preguntas frecuentes (FAQ)</a></li>
+                        <li><a href="{{ route('informacion') }}#preguntas-frecuentes">Preguntas frecuentes (FAQ)</a></li>
                         <li><a href="#blogs">Blog gatuno / Consejos</a></li>
                     </ul>
                 </div>
@@ -1217,10 +1155,12 @@
                 <div class="footer-col">
                     <h4>Mi cuenta</h4>
                     <ul>
-                        <li><a href="{{ auth()->check() ? route('home') : route('login.form') }}">Mis datos</a></li>
-                        <li><a href="{{ auth()->check() ? route('carrito.index') : route('login.form') }}">Mis pedidos</a></li>
-                        <li><a href="{{ auth()->check() ? route('home') : route('login.form') }}">Mis direcciones</a></li>
-                        <li><a href="{{ auth()->check() ? route('home') : route('login.form') }}">Cambiar contraseña</a></li>
+                        <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#datos' : route('admin.dashboard')) : route('login.form') }}">Mis datos</a></li>
+                        @if(!auth()->check() || auth()->user()->hasRole('Cliente'))
+                        <li><a href="{{ auth()->check() ? route('pedidos.index') : route('login.form') }}">Mis pedidos</a></li>
+                        @endif
+                        <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#direccion' : route('admin.dashboard')) : route('login.form') }}">Mis direcciones</a></li>
+                        <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#contrasena' : route('admin.dashboard')) : route('login.form') }}">Cambiar contraseña</a></li>
                     </ul>
                 </div>
 
@@ -1228,17 +1168,8 @@
                 <div class="footer-col">
                     <h4>Categorías</h4>
                     <ul>
-                        @foreach([
-                            'Alimentos',
-                            'Arena y areneros',
-                            'Antipulgas y salud',
-                            'Rascadores y juguetes',
-                            'Camas y transportadores',
-                            'Accesorios e higiene',
-                            'Ofertas / Combos',
-                            'Lo nuevo'
-                        ] as $catFooter)
-                            <li><a href="#productos">{{ $catFooter }}</a></li>
+                        @foreach($categorias as $categoria)
+                            <li><a href="{{ route('productos.index', ['categoria'=>$categoria->id]) }}">{{ $categoria->nombre }}</a></li>
                         @endforeach
                     </ul>
                 </div>
@@ -1247,11 +1178,11 @@
                 <div class="footer-col">
                     <h4>Legales</h4>
                     <ul>
-                        <li><a href="#politica-envio">Política de envío</a></li>
-                        <li><a href="#politica-devoluciones">Política de cambios y devoluciones</a></li>
-                        <li><a href="#politica-privacidad">Política de privacidad</a></li>
-                        <li><a href="#terminos-condiciones">Términos y condiciones</a></li>
-                        <li><a href="#terminos-promociones">T&amp;C de Promociones / Cuotas</a></li>
+                        <li><a href="{{ route('informacion') }}#politica-envio">Política de envío</a></li>
+                        <li><a href="{{ route('informacion') }}#politica-devoluciones">Política de cambios y devoluciones</a></li>
+                        <li><a href="{{ route('informacion') }}#politica-privacidad">Política de privacidad</a></li>
+                        <li><a href="{{ route('informacion') }}#terminos-condiciones">Términos y condiciones</a></li>
+                        <li><a href="{{ route('informacion') }}#terminos-promociones">Promociones</a></li>
                     </ul>
                 </div>
             </div>
@@ -1274,23 +1205,23 @@
                 </div>
 
                 <div class="footer-trust-block">
-                    <h5>Métodos de pago</h5>
+                    <h5>Métodos de pago</h5><small>Entorno de pruebas</small>
                     <div class="payment-badges">
                         <span class="pay-badge pay-yape">Yape</span>
-                        <span class="pay-badge pay-plin">Plin</span>
-                        <span class="pay-badge pay-mp">Mercado Pago</span>
-                        <span class="pay-badge pay-izipay">izipay</span>
+                        
+                        
+                        
                         <span class="pay-badge pay-card">VISA / MC</span>
                     </div>
                 </div>
 
                 <div class="footer-trust-block">
-                    <a href="#libro-reclamaciones" class="reclamaciones-btn">
+                    <a href="{{ auth()->check() && auth()->user()->hasRole('Administrador') ? route('admin.reclamos.index') : route('reclamos.index') }}" class="reclamaciones-btn">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                         </svg>
-                        <span>Libro de<br>Reclamaciones</span>
+                        <span>Atención de<br>reclamos</span>
                     </a>
                 </div>
             </div>
@@ -1303,11 +1234,8 @@
         <div class="footer-newsletter">
             <div class="newsletter-content">
                 <h3>¡Únete al club michi!</h3>
-                <p>Déjanos tu email y recibe ofertas exclusivas, tips y un descuento en tu primera compra.</p>
-                <form class="newsletter-form" onsubmit="event.preventDefault(); alert('¡Gracias por unirte al club michi de MIMISHI! 🐾'); this.reset();">
-                    <input type="email" class="newsletter-input" placeholder="Tu correo electrónico" required>
-                    <button type="submit" class="newsletter-btn">Suscribirme</button>
-                </form>
+                <p>Descubre nuestras novedades y ofertas en el catálogo.</p>
+                <a class="newsletter-btn" href="{{ route('productos.index') }}">Ver ofertas</a>
             </div>
         </div>
     </footer>
@@ -1372,11 +1300,12 @@
             slider.onmouseleave = play;
             play();
 
-            /* COVERFLOW ESCALONADO DE PRODUCTOS MÁS COMPRADOS */
+            /* COVERFLOW ESCALONADO DE PRODUCTOS DESTACADOS */
             const cfCards = [...document.querySelectorAll('.cf-card')];
             const cfTabs = [...document.querySelectorAll('.cf-tab')];
             const totalCf = cfCards.length;
-            let cfActive = 3;
+            if (!totalCf) return;
+            let cfActive = Math.min(3, totalCf - 1);
 
             const renderCoverflow = () => {
                 const isMobile = window.innerWidth <= 650;

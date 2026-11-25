@@ -1,0 +1,11 @@
+@extends('layouts.app')
+@section('title','Mis reclamos')
+@section('content')
+<p class="kicker">Mi cuenta · Atención al cliente</p><h1>¿Cómo podemos ayudarte?</h1><p class="muted">Módulo académico de atención a pedidos. No sustituye un libro de reclamaciones oficial.</p>
+<div class="cart-layout"><section class="panel"><h2>Mis solicitudes</h2>@forelse($reclamos as $r)<article><h3>{{ $r->numero_reclamo }}</h3><span class="status">{{ str_replace('_',' ',$r->estado) }}</span><p>{{ $r->descripcion }}</p><p><strong>Respuesta:</strong> {{ $r->respuesta ?: 'Todavía no hay respuesta.' }}</p><hr></article>@empty<p>No tienes solicitudes registradas.</p>@endforelse @include('partials.tienda-pagination',['paginador'=>$reclamos])</section>
+<aside class="panel"><h2>Nueva solicitud</h2>@if($pedidos->isEmpty())<p>Necesitas registrar un pedido antes de enviar una solicitud.</p>@else<form method="POST" action="{{ route('reclamos.store') }}">@csrf
+<label for="pedido_id">Pedido</label><select id="pedido_id" name="pedido_id" required>@foreach($pedidos as $p)<option value="{{ $p->id }}" @selected(old('pedido_id')==$p->id)>{{ $p->numero_pedido }}</option>@endforeach</select>
+<label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="reclamo" @selected(old('tipo')==='reclamo')>Reclamo</option><option value="queja" @selected(old('tipo')==='queja')>Queja</option></select>
+<label for="tipo_documento">Documento</label><select id="tipo_documento" name="tipo_documento"><option>DNI</option><option>CE</option></select><label for="numero_documento">Número (usa datos ficticios en la demo)</label><input id="numero_documento" name="numero_documento" value="{{ old('numero_documento') }}" minlength="8" maxlength="20" required>
+<label for="descripcion">¿Qué ocurrió?</label><textarea id="descripcion" name="descripcion" maxlength="2000" required>{{ old('descripcion') }}</textarea><label for="pedido_cliente">¿Qué solución solicitas?</label><textarea id="pedido_cliente" name="pedido_cliente" maxlength="1000" required>{{ old('pedido_cliente') }}</textarea><button class="btn">Enviar solicitud</button></form>@endif</aside></div>
+@endsection

@@ -12,9 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'permission' => \App\Http\Middleware\CheckPermission::class,
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+            'role' => \App\Http\Middleware\CheckRole::class,
         ]);
+
+        $middleware->redirectGuestsTo(fn () => route('login.form'));
+        $middleware->redirectUsersTo(fn ($request) => route(
+            $request->user()->hasRole('Administrador') ? 'admin.dashboard' : 'home'
+        ));
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {

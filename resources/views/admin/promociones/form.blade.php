@@ -1,0 +1,11 @@
+@extends('layouts.admin')
+@section('title',$promocion->exists?'Editar promoción':'Nueva promoción')
+@section('content')
+<form class="card" method="POST" action="{{ $promocion->exists?route('admin.promociones.update',$promocion):route('admin.promociones.store') }}">@csrf @if($promocion->exists) @method('PUT') @endif
+<label for="nombre">Nombre</label><input id="nombre" name="nombre" value="{{ old('nombre',$promocion->nombre) }}" required maxlength="150"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" maxlength="1000">{{ old('descripcion',$promocion->descripcion) }}</textarea>
+<label for="fecha_inicio">Inicio (hora Perú)</label><input id="fecha_inicio" name="fecha_inicio" type="datetime-local" value="{{ old('fecha_inicio',$promocion->fecha_inicio?->setTimezone('America/Lima')->format('Y-m-d\TH:i') ?? now('America/Lima')->format('Y-m-d\TH:i')) }}" required>
+<label for="fecha_fin">Fin (hora Perú)</label><input id="fecha_fin" name="fecha_fin" type="datetime-local" value="{{ old('fecha_fin',$promocion->fecha_fin?->setTimezone('America/Lima')->format('Y-m-d\TH:i') ?? now('America/Lima')->addDays(7)->format('Y-m-d\TH:i')) }}" required>
+<label for="estado">Estado</label><select id="estado" name="estado"><option value="1" @selected(old('estado',$promocion->estado??true))>Activa</option><option value="0" @selected(!old('estado',$promocion->estado??true))>Inactiva</option></select><h2>Precios promocionales</h2><p>Deja vacíos los productos que no participan. El importe debe ser menor al precio normal.</p>
+@foreach($productos as $p)<label for="p{{ $p->id }}">{{ $p->nombre }} · Precio normal S/ {{ number_format($p->precio,2) }}</label><input id="p{{ $p->id }}" name="precios[{{ $p->id }}]" type="number" step="0.01" min="0.01" value="{{ old('precios.'.$p->id,$precios[$p->id]??'') }}">@endforeach
+<button type="submit" class="btn">Guardar promoción</button><a class="btn secondary" href="{{ route('admin.promociones.index') }}">Volver</a></form>
+@endsection

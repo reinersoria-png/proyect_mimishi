@@ -4,30 +4,43 @@ namespace Database\Seeders;
 
 use App\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        $roles = [
-            ['nombre' => 'Superadministrador', 'descripcion' => 'Administración general del sistema'],
-            ['nombre' => 'Administrador de ventas', 'descripcion' => 'Gestión de pedidos y ventas'],
-            ['nombre' => 'Gestor de inventario', 'descripcion' => 'Gestión de productos y existencias'],
-            ['nombre' => 'Gestor contable', 'descripcion' => 'Gestión contable, comprobantes y devoluciones'],
-            ['nombre' => 'Coordinador de delivery', 'descripcion' => 'Coordinación de entregas y repartidores'],
-            ['nombre' => 'Repartidor', 'descripcion' => 'Gestión de entregas asignadas'],
-            ['nombre' => 'Proveedor', 'descripcion' => 'Acceso autorizado para proveedores'],
-            ['nombre' => 'Cliente', 'descripcion' => 'Compras y seguimiento de pedidos'],
-        ];
+        DB::transaction(function () {
 
-        foreach ($roles as $rol) {
-            Role::firstOrCreate(
-                ['nombre' => $rol['nombre']],
+            $anterior = Role::where('nombre', 'Superadministrador')->first();
+
+            if ($anterior && !Role::where('nombre', 'Administrador')->exists()) {
+                $anterior->update([
+                    'nombre' => 'Administrador',
+                ]);
+            }
+
+            Role::updateOrCreate(
+                ['nombre' => 'Administrador'],
                 [
-                    'descripcion' => $rol['descripcion'],
+                    'descripcion' => 'Administración general de MIMISHI',
                     'estado' => true,
                 ]
             );
-        }
+
+            Role::updateOrCreate(
+                ['nombre' => 'Cliente'],
+                [
+                    'descripcion' => 'Compras y seguimiento de pedidos',
+                    'estado' => true,
+                ]
+            );
+
+            Role::whereNotIn('nombre', [
+                'Administrador',
+                'Cliente',
+            ])->update(['estado' => false]);
+
+        });
     }
 }

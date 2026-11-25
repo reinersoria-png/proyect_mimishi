@@ -14,7 +14,7 @@
             align-items: center;
             padding: 20px;
             background: #fff7f0;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             color: #3c2417;
         }
         .card {
@@ -62,19 +62,25 @@
         <h2>Crea tu cuenta</h2>
         <p>Únete a nuestra comunidad de amantes de los gatos.</p>
 
-        <div id="error" class="error" hidden></div>
+        @if ($errors->any())
+            <div class="error" role="alert">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
         <form id="registroForm" action="{{ route('registro') }}" method="POST">
             @csrf
 
             <label for="name">Nombre completo *</label>
-            <input id="name" name="name" required maxlength="255">
+            <input id="name" name="name" value="{{ old('name') }}" required maxlength="255">
 
             <label for="email">Correo electrónico *</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" required>
 
-            <label for="telefono">Teléfono</label>
-            <input type="tel" id="telefono" name="telefono" maxlength="20">
+            <label for="telefono">Teléfono *</label>
+            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono') }}" maxlength="20" required>
 
             <label for="password">Contraseña *</label>
             <input type="password" id="password" name="password"
@@ -90,47 +96,8 @@
         <a class="link" href="{{ route('login.form') }}">
             ¿Ya tienes cuenta? Inicia sesión
         </a>
+        <a class="link" href="{{ route('home') }}">Volver al inicio</a>
     </div>
 
-    <script>
-        document.getElementById('registroForm')
-            .addEventListener('submit', async function (event) {
-                event.preventDefault();
-
-                const error = document.getElementById('error');
-                error.hidden = true;
-
-                try {
-                    const response = await fetch(this.action, {
-                        method: 'POST',
-                        body: new FormData(this),
-                        credentials: 'same-origin',
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        window.location.href = '/';
-                        return;
-                    }
-
-                    if (data.errors) {
-                        error.textContent = Object.values(data.errors)
-                            .flat().join(' ');
-                    } else {
-                        error.textContent = data.message ||
-                            'No se pudo crear la cuenta.';
-                    }
-
-                    error.hidden = false;
-                } catch (e) {
-                    error.textContent = 'Error de conexión con el servidor.';
-                    error.hidden = false;
-                }
-            });
-    </script>
 </body>
 </html>

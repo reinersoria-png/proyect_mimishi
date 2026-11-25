@@ -26,7 +26,7 @@ class CategoriaController extends Controller
     public function store(Request $request)
     {
         $datos = $request->validate([
-            'nombre' => 'required|string|max:150',
+            'nombre' => 'required|string|max:100|unique:categorias,nombre',
             'descripcion' => 'nullable|string',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'estado' => 'required|boolean',
@@ -54,7 +54,7 @@ class CategoriaController extends Controller
     public function update(Request $request, Categoria $categoria)
     {
         $datos = $request->validate([
-            'nombre' => 'required|string|max:150',
+            'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $categoria->id,
             'descripcion' => 'nullable|string',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'estado' => 'required|boolean',

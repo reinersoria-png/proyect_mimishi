@@ -32,4 +32,25 @@ class Producto extends Model
             'categoria_id'
         );
     }
+
+    public function inventario()
+    {
+        return $this->hasOne(Inventario::class, 'producto_id');
+    }
+
+    public function pedidoDetalles()
+    {
+        return $this->hasMany(PedidoDetalle::class, 'producto_id');
+    }
+
+    public function promociones()
+    {
+        return $this->belongsToMany(
+            Promocion::class,
+            'promocion_producto',
+            'producto_id',
+            'promocion_id'
+        )->withPivot('precio_promocional')
+         ->withTimestamps();
+    }
 }

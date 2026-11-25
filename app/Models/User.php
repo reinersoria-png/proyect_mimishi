@@ -44,12 +44,15 @@ class User extends Authenticatable
         )->withTimestamps();
     }
 
+    
     public function hasRole(string $nombre): bool
     {
         return $this->roles()
             ->where('nombre', $nombre)
+            ->where('estado', true)
             ->exists();
     }
+
 
     public function hasPermission(string $slug): bool
     {
@@ -60,5 +63,20 @@ class User extends Authenticatable
             })
             ->where('estado', true)
             ->exists();
+    }
+
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class, 'user_id');
+    }
+
+    public function direccion()
+    {
+        return $this->hasOne(Direccion::class, 'user_id');
+    }
+
+    public function reclamos()
+    {
+        return $this->hasMany(Reclamo::class, 'user_id');
     }
 }
