@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const medio = () => form.querySelector('input[name="medio"]:checked').value;
     function sync() {
         const tarjeta = medio() === 'tarjeta';
+        form.classList.toggle('pago-yape-activo', !tarjeta);
         card.hidden = !tarjeta; yape.hidden = tarjeta;
         card.querySelectorAll('input').forEach(i => { i.disabled = !tarjeta; i.required = tarjeta; });
         yape.querySelectorAll('input').forEach(i => { i.disabled = tarjeta; i.required = !tarjeta; });

@@ -13,6 +13,8 @@ Route::get('/productos/{producto}', [\App\Http\Controllers\CatalogoController::c
 Route::view('/nosotros', 'nosotros')->name('nosotros');
 Route::view('/contacto', 'contacto')->name('contacto');
 Route::view('/informacion', 'informacion')->name('informacion');
+Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{articulo}', [\App\Http\Controllers\BlogController::class, 'show'])->whereNumber('articulo')->name('blog.show');
 
 /*Autenticación de usuarios*/
 
@@ -20,11 +22,11 @@ Route::view('/informacion', 'informacion')->name('informacion');
 Route::middleware('guest')->group(function () {
 
     Route::get('/login', function () {
-        return view('auth.login');
+        return redirect()->route('home', ['auth' => 'login']);
     })->name('login.form');
 
     Route::get('/registro', function () {
-        return view('auth.register');
+        return redirect()->route('home', ['auth' => 'registro']);
     })->name('registro.form');
 
     Route::post('/registro', [AuthController::class, 'register'])

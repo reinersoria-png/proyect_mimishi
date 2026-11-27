@@ -874,49 +874,12 @@
             .brand-card { width: 115px; height: 88px; padding: 12px; }
         }
     </style>
+<link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
 </head>
 
 <body>
     <!-- CABECERA -->
-    <header class="top-header">
-        <a href="{{ route('home') }}" class="logo">
-            <img src="{{ asset('images/LogoMimishi.png') }}" alt="MIMISHI">
-        </a>
-        <div class="navlinks">
-            <a href="{{ route('productos.index') }}">Catálogo</a>
-            <a href="{{ route('nosotros') }}">Nosotros</a>
-            <a href="{{ route('contacto') }}">Contacto</a>
-            @guest
-                <a href="{{ route('login.form') }}">Ingresar</a>
-                <a href="{{ route('registro.form') }}" class="btn btn-orange">Crear cuenta</a>
-            @endguest
-            @auth
-                @if(auth()->user()->hasRole('Administrador'))
-                    <a href="{{ route('admin.dashboard') }}">Administración</a>
-                @else
-                    <a href="{{ route('pedidos.index') }}">Mis pedidos</a>
-                    <a href="{{ route('perfil.edit') }}">Mi perfil</a>
-                    <a href="{{ route('carrito.index') }}" class="carrito-link">🛒 Mi carrito</a>
-                @endif
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button class="btn btn-orange" type="submit">Salir</button>
-                </form>
-            @endauth
-        </div>
-    </header>
-
-    <!-- BARRA FLOTANTE -->
-    <nav class="floating-navbar" id="floatingNavbar" aria-label="Navegación rápida">
-        <a href="{{ route('home') }}" class="floating-logo">🐾</a>
-        <a href="{{ route('home') }}" class="nav-item">Inicio</a>
-        <a href="#blogs" class="nav-item">Blogs</a>
-        <button type="button" class="nav-item" id="productosMenuBtn" aria-expanded="false" aria-controls="productosMegaMenu">
-            Productos <span class="nav-chevron">&#9662;</span>
-        </button>
-        <a href="{{ route('nosotros') }}" class="nav-item">Nosotros</a>
-        <a href="{{ route('contacto') }}" class="nav-item">Contacto</a>
-    </nav>
+    @include('partials.tienda-nav')
 
     <!-- FONDO OSCURECIDO Y MEGA MENÚ DE PRODUCTOS -->
     <div class="mega-backdrop" id="megaBackdrop"></div>
@@ -965,16 +928,14 @@
     <!-- HERO SLIDER -->
     <div class="hero-slider" id="heroSlider">
         <div class="slides-track" id="slidesTrack">
-            <div class="slide slide-banner">
-                <a href="#productos"><img src="{{ asset('images/Promocional1.png') }}" alt="Bienvenidos a Mimishi Pet Shop"></a>
-            </div>
+            <div class="slide slide-banner mimishi-photo-slide"><div class="slide-content"><strong>TODO PARA TU MICHI</strong><h2>Engríe a tu compañero favorito.</h2><p>Alimentos, arena, juguetes y mucho más en un solo lugar.</p><a class="btn" href="{{ route('productos.index') }}">EXPLORAR TIENDA</a></div><div class="hero-art"><img class="mimishi-slide-photo" src="{{ asset('images/home/inicio.webp') }}" alt="Gato y artículos para su cuidado" fetchpriority="high"></div></div>
             @foreach([
                 ['Diversión asegurada', 'Juguetes interactivos y rascadores', 'Mantén activo a tu felino y protege tus muebles con nuestros rascadores resistentes.', '#productos', 'VER JUGUETES', '🧶', 'NUEVO'],
                 ['Descanso premium', 'Camas suaves y cuevas acogedoras', 'El rincón perfecto para las 16 horas diarias de siesta que tu gato merece.', '#productos', 'EXPLORAR CAMAS', '🛌', 'DESCUBRE'],
                 ['Estilo y seguridad', 'Collares, placas y arneses', 'Diseños cómodos y seguros para que tu michi luzca increíble en casa o de paseo.', '#categorias', 'VER CATEGORÍAS', '🎀', 'PARA TU MICHI'],
                 ['Alimentación saludable', 'Comederos ergonómicos y snacks', 'Cuida su postura y premia su buen comportamiento con lo mejor de MIMISHI.', '#productos', 'DESCUBRIR MÁS', '🐟', 'MIMISHI']
             ] as [$tag, $titulo, $desc, $link, $btnText, $emoji, $badge])
-                <div class="slide">
+                <div class="slide mimishi-photo-slide">
                     <div class="slide-content">
                         <strong>{{ $tag }}</strong>
                         <h2>{{ $titulo }}</h2>
@@ -982,7 +943,7 @@
                         <a class="btn" href="{{ $link }}">{{ $btnText }}</a>
                     </div>
                     <div class="hero-art">
-                        <div class="cat-emoji">{{ $emoji }}</div>
+                        <img class="mimishi-slide-photo" src="{{ asset('images/home/'.(['juguetes','camas','accesorios','alimentos'][$loop->index]).'.webp') }}" alt="{{ $titulo }}" loading="lazy">
                         <div class="sale-badge">{{ $badge }}</div>
                     </div>
                 </div>
@@ -1037,7 +998,7 @@
 $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Juguetes'=>'🧶','Camas'=>'🛏️','Accesorios'=>'🎀'][$categoria->nombre] ?? '🐾';
 @endphp
                 <a href="{{ route('productos.index', ['categoria'=>$categoria->id]) }}" class="category-card">
-                    <div class="category-media"><span class="category-fallback-icon">{{ $emoji }}</span></div>
+                    <div class="category-media"><img src="{{ asset('images/categorias/'.(in_array(\Illuminate\Support\Str::slug($categoria->nombre), ['alimentos','arenas-sanitarias','higiene','juguetes','camas','accesorios']) ? \Illuminate\Support\Str::slug($categoria->nombre) : 'general').'.webp') }}" alt="" loading="lazy"></div>
                     <span class="category-name">{{ $categoria->nombre }}</span>
                 </a>
             @empty
@@ -1055,13 +1016,13 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
 
         <div class="blogs-grid">
             @foreach([
-                ['ALIMENTACIÓN SEGÚN SU EDAD', 'CACHORROS, ADULTOS Y SENIORS', 'blog1.png', '🥣', 'Nutrición Felina'],
-                ['CÓMO ELEGIR LA ARENA IDEAL', 'AGLOMERANTE, SÍLICE Y SIN OLORES', 'blog2.png', '🧼', 'Higiene en Casa'],
-                ['JUEGOS QUE REDUCEN EL ESTRÉS', 'INSTINTO CAZADOR ACTIVO', 'blog3.png', '🐈', 'Comportamiento'],
-                ['PREVENCIÓN CONTRA PULGAS', 'PROTECCIÓN TODO EL AÑO', 'blog4.png', '🩺', 'Salud y Cuidado'],
-                ['VIAJES TRANQUILOS EN TRANSPORTADOR', 'ADAPTACIÓN SIN MIEDO', 'blog5.png', '🧳', 'Paseos Seguros'],
+                ['ALIMENTACIÓN SEGÚN SU EDAD', 'CACHORROS, ADULTOS Y SENIORS', 'blog1.webp', '🥣', 'Nutrición Felina'],
+                ['CÓMO ELEGIR LA ARENA IDEAL', 'AGLOMERANTE, SÍLICE Y SIN OLORES', 'blog2.webp', '🧼', 'Higiene en Casa'],
+                ['JUEGOS QUE REDUCEN EL ESTRÉS', 'INSTINTO CAZADOR ACTIVO', 'blog3.webp', '🐈', 'Comportamiento'],
+                ['PREVENCIÓN CONTRA PULGAS', 'PROTECCIÓN TODO EL AÑO', 'blog4.webp', '🩺', 'Salud y Cuidado'],
+                ['VIAJES TRANQUILOS EN TRANSPORTADOR', 'ADAPTACIÓN SIN MIEDO', 'blog5.webp', '🧳', 'Paseos Seguros'],
             ] as [$titulo, $subtitulo, $img, $emoji, $tag])
-                <a href="#productos" class="blog-card">
+                <a href="{{ route('blog.show', ['articulo' => $loop->index + 1]) }}" class="blog-card">
                     <div class="blog-text">
                         <h3>{{ $titulo }}</h3>
                         <p>{{ $subtitulo }}</p>
@@ -1102,7 +1063,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                     <img src="{{ asset('storage/' . $item['imagen']) }}" alt="{{ $item['producto'] }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     @endif
                     <div class="cf-card-fallback" style="display:{{ $item['imagen'] ? 'none' : 'flex' }};">
-                        <span class="cf-card-emoji">{{ $item['emoji'] }}</span>
+                        <img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy">
                     </div>
 
                     <div class="cf-card-overlay">
@@ -1147,7 +1108,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                         <li><a href="{{ route('nosotros') }}">Quiénes somos</a></li>
                         <li><a href="{{ route('contacto') }}">Contáctanos</a></li>
                         <li><a href="{{ route('informacion') }}#preguntas-frecuentes">Preguntas frecuentes (FAQ)</a></li>
-                        <li><a href="#blogs">Blog gatuno / Consejos</a></li>
+                        <li><a href="{{ route('blog.index') }}">Blog gatuno / Consejos</a></li>
                     </ul>
                 </div>
 
@@ -1207,11 +1168,11 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                 <div class="footer-trust-block">
                     <h5>Métodos de pago</h5><small>Entorno de pruebas</small>
                     <div class="payment-badges">
-                        <span class="pay-badge pay-yape">Yape</span>
+                        <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape" ></span>
                         
                         
                         
-                        <span class="pay-badge pay-card">VISA / MC</span>
+                        <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas" > VISA / MC</span>
                     </div>
                 </div>
 
@@ -1243,41 +1204,6 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
     <!-- SCRIPTS -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const floatingNav = document.getElementById('floatingNavbar');
-            const prodBtn = document.getElementById('productosMenuBtn');
-            const megaMenu = document.getElementById('productosMegaMenu');
-            const megaBackdrop = document.getElementById('megaBackdrop');
-
-            const toggleMegaMenu = (forceState) => {
-                const isOpen = typeof forceState === 'boolean'
-                    ? forceState
-                    : !megaMenu.classList.contains('open');
-                megaMenu.classList.toggle('open', isOpen);
-                megaBackdrop.classList.toggle('open', isOpen);
-                prodBtn.classList.toggle('active', isOpen);
-                prodBtn.setAttribute('aria-expanded', String(isOpen));
-            };
-
-            prodBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleMegaMenu();
-            });
-
-            megaBackdrop.addEventListener('click', () => toggleMegaMenu(false));
-            megaMenu.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', () => toggleMegaMenu(false));
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') toggleMegaMenu(false);
-            });
-
-            window.addEventListener('scroll', () => {
-                const isVisible = window.scrollY > 140;
-                floatingNav.classList.toggle('visible', isVisible);
-                if (!isVisible) toggleMegaMenu(false);
-            }, { passive: true });
-
             const track = document.getElementById('slidesTrack');
             const dots = [...document.querySelectorAll('.dot')];
             const total = track.children.length;
@@ -1348,5 +1274,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
             renderCoverflow();
         });
     </script>
+@include('partials.auth-modal')
+<script src="{{ asset('js/tienda-unificada.js') }}" defer></script>
 </body>
 </html>

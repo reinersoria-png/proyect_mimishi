@@ -38,7 +38,10 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => $request->session()->pull('url.intended')]);
+        }
+        return redirect()->intended(route('home'));
     }
 
     public function login(Request $request)
@@ -66,6 +69,10 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => $user->hasRole('Administrador') ? route('admin.dashboard') : $request->session()->pull('url.intended')]);
+        }
 
         return $user->hasRole('Administrador')
             ? redirect()->route('admin.dashboard')

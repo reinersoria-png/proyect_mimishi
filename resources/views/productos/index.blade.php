@@ -10,58 +10,15 @@
 
     $catNombreLower = $categoriaActual ? mb_strtolower(trim($categoriaActual->nombre)) : '';
 
-    $minDefault = 5;
-    $maxDefault = 100;
+    $minDefault = 0;
+    $maxDefault = $limitePrecio;
     $minActual = (isset($filtros['minimo']) && $filtros['minimo'] !== '') ? (float) $filtros['minimo'] : $minDefault;
     $maxActual = (isset($filtros['maximo']) && $filtros['maximo'] !== '') ? (float) $filtros['maximo'] : $maxDefault;
 
     // Subcategorías separadas por cada categoría principal
-    $subcategoriasPorCategoria = [
-        'accesorios' => [
-            'Collares',
-            'Catnip',
-            'Comederos',
-            'Rascadores',
-            'Transportadores',
-            'Placas de identificación',
-            'Ropa para gatos',
-            'Treats para gatos',
-        ],
-        'alimentos' => [
-            'Alimento seco',
-            'Alimento húmedo',
-            'Snacks',
-            'Leches y fórmulas',
-        ],
-        'arenas sanitarias' => [
-            'Arena aglomerante',
-            'Arena de sílice',
-            'Arena biodegradable',
-            'Areneros y palas',
-        ],
-        'camas' => [
-            'Camas cueva',
-            'Camas acolchadas',
-            'Hamacas de ventana',
-            'Mantas',
-        ],
-        'higiene' => [
-            'Cepillos y peines',
-            'Shampoo y limpieza',
-            'Cortaúñas',
-            'Cuidado dental',
-        ],
-        'juguetes' => [
-            'Cañas y plumas',
-            'Pelotas interactivas',
-            'Ratones y peluches',
-            'Túneles',
-        ],
-    ];
-
-    // Solo carga las subcategorías correspondientes a la categoría seleccionada
-    $subcategoriasOpciones = $subcategoriasPorCategoria[$catNombreLower]
-        ?? ($catNombreLower === '' ? $subcategoriasPorCategoria['accesorios'] : []);
+    $subcategoriasOpciones = $categoriaActual
+        ? \App\Support\CatalogoConfig::subcategorias($categoriaActual->nombre)
+        : [];
 
     // Opciones de "Por edad" para Alimento seco y Snacks
     $alimentosEdadesOpciones = [
@@ -380,26 +337,13 @@
             ['nombre' => 'Catit', 'slug' => 'catit', 'logo' => 'images/marcas/catit.png', 'sigla' => 'CT'],
         ],
         'arena aglomerante' => [
-            ['nombre' => 'Clean Paws', 'slug' => 'clean-paws', 'logo' => 'images/marcas/clean-paws.png', 'sigla' => 'CP'],
-            ['nombre' => 'Klin Kat', 'slug' => 'klin-kat', 'logo' => 'images/marcas/klin-kat.png', 'sigla' => 'KK'],
-            ['nombre' => 'Sanicat', 'slug' => 'sanicat', 'logo' => 'images/marcas/sanicat.png', 'sigla' => 'SC'],
-            ['nombre' => 'M-Pets', 'slug' => 'm-pets', 'logo' => 'images/marcas/m-pets.png', 'sigla' => 'MP'],
-            ['nombre' => 'TK-Pet', 'slug' => 'tk-pet', 'logo' => 'images/marcas/tk-pet.png', 'sigla' => 'TK'],
-            ['nombre' => 'Sepicat', 'slug' => 'sepicat', 'logo' => 'images/marcas/sepicat.png', 'sigla' => 'SP'],
+            ['nombre' => 'MIMISHI', 'slug' => 'mimishi', 'logo' => 'images/LogoMimishi.png', 'sigla' => 'MI'],
         ],
         'arena de sílice' => [
-            ['nombre' => 'M-Pets', 'slug' => 'm-pets', 'logo' => 'images/marcas/m-pets.png', 'sigla' => 'MP'],
-            ['nombre' => 'Sanicat', 'slug' => 'sanicat', 'logo' => 'images/marcas/sanicat.png', 'sigla' => 'SC'],
-            ['nombre' => 'Trixie', 'slug' => 'trixie', 'logo' => 'images/marcas/trixie.png', 'sigla' => 'TX'],
-            ['nombre' => 'Klin Kat', 'slug' => 'klin-kat', 'logo' => 'images/marcas/klin-kat.png', 'sigla' => 'KK'],
-            ['nombre' => 'Sepicat', 'slug' => 'sepicat', 'logo' => 'images/marcas/sepicat.png', 'sigla' => 'SP'],
+            ['nombre' => 'MIMISHI', 'slug' => 'mimishi', 'logo' => 'images/LogoMimishi.png', 'sigla' => 'MI'],
         ],
         'arena biodegradable' => [
-            ['nombre' => 'Catit', 'slug' => 'catit', 'logo' => 'images/marcas/catit.png', 'sigla' => 'CT'],
-            ['nombre' => 'M-Pets', 'slug' => 'm-pets', 'logo' => 'images/marcas/m-pets.png', 'sigla' => 'MP'],
-            ['nombre' => 'Cat’s Best', 'buscar' => 'Cats Best', 'slug' => 'cats-best', 'logo' => 'images/marcas/cats-best.png', 'sigla' => 'CB'],
-            ['nombre' => 'Tofu Cat', 'slug' => 'tofu-cat', 'logo' => 'images/marcas/tofu-cat.png', 'sigla' => 'TC'],
-            ['nombre' => 'Sanicat', 'slug' => 'sanicat', 'logo' => 'images/marcas/sanicat.png', 'sigla' => 'SC'],
+            ['nombre' => 'MIMISHI', 'slug' => 'mimishi', 'logo' => 'images/LogoMimishi.png', 'sigla' => 'MI'],
         ],
         'areneros y palas' => [
             ['nombre' => 'Catit', 'slug' => 'catit', 'logo' => 'images/marcas/catit.png', 'sigla' => 'CT'],
@@ -689,6 +633,18 @@
     $esSeccionTreats = $subLower === 'treats para gatos';
 
     $marcasOpciones = $marcasPorSubcategoria[$subLower] ?? [];
+    if ($categoriaActual && $subcategoriaActiva !== '') {
+        $marcasReales = \Illuminate\Support\Facades\DB::table('productos')
+            ->where('categoria_id', $categoriaActual->id)->where('estado', true)
+            ->where('subcategoria', $subcategoriaActiva)->whereNotNull('marca')->where('marca', '<>', '')
+            ->distinct()->orderBy('marca')->pluck('marca');
+        foreach ($marcasReales as $marcaReal) {
+            if (\App\Support\CatalogoConfig::arenaExclusiva($categoriaActual->nombre, $subcategoriaActiva) && mb_strtoupper($marcaReal) !== 'MIMISHI') continue;
+            if (!collect($marcasOpciones)->contains(fn ($m) => mb_strtolower($m['nombre']) === mb_strtolower($marcaReal))) {
+                $marcasOpciones[] = ['nombre'=>$marcaReal, 'slug'=>\Illuminate\Support\Str::slug($marcaReal), 'logo'=>'images/marcas/'.\Illuminate\Support\Str::slug($marcaReal).'.png', 'sigla'=>mb_strtoupper(mb_substr($marcaReal,0,2))];
+            }
+        }
+    }
     $tieneMarcasDisponibles = !empty($marcasOpciones);
 
     $alimentoEdadActiva = ($esSeccionAlimentoSeco || $esSeccionSnacks)
@@ -861,63 +817,6 @@
         ? array_map('mb_strtolower', (array) request('marcas', []))
         : [];
 
-    // Cálculo dinámico de cantidad (N) de productos por marca cuando se selecciona un filtro en Comederos
-    $conteoProductosPorMarca = [];
-    if ($esSeccionComederos && !empty($tipoComederoActivo)) {
-        $listaProductosEvaluar = method_exists($productos, 'getCollection') ? $productos->getCollection() : collect($productos);
-        $tipoNorm = mb_strtolower($tipoComederoActivo);
-
-        $keywordsPorTipo = [
-            'alto y regulares' => ['alto', 'regulable', 'regulares', 'elevado'],
-            'automáticos' => ['automatico', 'automático', 'programable', 'smart', 'dispensador'],
-            'comederos dobles' => ['doble', 'dobles', '2 en 1'],
-            'de abs' => ['abs', 'policarbonato'],
-            'de acero' => ['acero', 'inoxidable'],
-        ];
-
-        $especialidadesPorMarca = [
-            'petkit'   => ['alto y regulares' => 2, 'automáticos' => 3, 'comederos dobles' => 1, 'de abs' => 2, 'de acero' => 2],
-            'petsafe'  => ['automáticos' => 3, 'comederos dobles' => 1, 'de acero' => 1],
-            'trixie'   => ['alto y regulares' => 2, 'comederos dobles' => 2, 'de acero' => 3],
-            'catit'    => ['alto y regulares' => 1, 'automáticos' => 2, 'comederos dobles' => 1, 'de abs' => 2],
-            'm-pets'   => ['alto y regulares' => 2, 'comederos dobles' => 2, 'de abs' => 1, 'de acero' => 2],
-            'ferplast' => ['comederos dobles' => 2, 'de abs' => 2, 'de acero' => 1],
-            'zolux'    => ['alto y regulares' => 1, 'comederos dobles' => 1, 'de acero' => 2],
-        ];
-
-        $hayCoincidenciaReal = false;
-        foreach ($marcasOpciones as $m) {
-            $mLower = mb_strtolower($m['nombre']);
-            $mAlt = str_replace('-', '', $mLower);
-            $countReal = 0;
-
-            foreach ($listaProductosEvaluar as $prod) {
-                $textoProd = mb_strtolower(($prod->nombre ?? '') . ' ' . ($prod->descripcion ?? '') . ' ' . ($prod->marca ?? ''));
-                $coincideMarca = str_contains($textoProd, $mLower) || str_contains($textoProd, $mAlt);
-                if (!$coincideMarca) {
-                    continue;
-                }
-
-                $kws = $keywordsPorTipo[$tipoNorm] ?? [$tipoNorm];
-                foreach ($kws as $kw) {
-                    if (str_contains($textoProd, $kw)) {
-                        $countReal++;
-                        $hayCoincidenciaReal = true;
-                        break;
-                    }
-                }
-            }
-            $conteoProductosPorMarca[$mLower] = $countReal;
-        }
-
-        if (!$hayCoincidenciaReal) {
-            foreach ($marcasOpciones as $m) {
-                $mLower = mb_strtolower($m['nombre']);
-                $conteoProductosPorMarca[$mLower] = $especialidadesPorMarca[$mLower][$tipoNorm] ?? 0;
-            }
-        }
-    }
-
     $hayFiltrosActivos = !empty($subcategoriaActiva)
         || !empty($alimentoEdadActiva)
         || !empty($snacksSaboresActivos)
@@ -996,142 +895,142 @@
         'collares' => [
             'titulo' => 'Collares para gatos - Correas para gatos y arnés para gatos',
             'descripcion' => 'Collares para gatos regulables y arnés tipo pechera, los más cómodos y seguros para tus gatitos, con cascabel y broche breakaway.',
-            'imagen' => 'images/banners/collares.jpg',
+            'imagen' => 'images/banners/collares.webp',
         ],
         'catnip' => [
             'titulo' => 'Catnip y hierba gatera para gatos',
             'descripcion' => 'Estimula el juego, reduce el estrés y llena de alegría la rutina diaria de tu michi.',
-            'imagen' => 'images/banners/catnip.jpg',
+            'imagen' => 'images/banners/catnip.webp',
         ],
         'comederos' => [
             'titulo' => 'Comederos y bebederos ergonómicos para gatos',
             'descripcion' => 'Platos elevados, antideslizantes, automáticos y de acero inoxidable ideales para cuidar la postura y digestión de tu gato.',
-            'imagen' => 'images/banners/comederos.jpg',
+            'imagen' => 'images/banners/comederos.webp',
         ],
         'rascadores' => [
             'titulo' => 'Rascadores y gimnasios para gatos',
             'descripcion' => 'Protege tus muebles y dale a tu felino un espacio resistente para afilar sus uñas, trepar y descansar.',
-            'imagen' => 'images/banners/rascadores.jpg',
+            'imagen' => 'images/banners/rascadores.webp',
         ],
         'transportadores' => [
             'titulo' => 'Transportadores y mochilas para gatos',
             'descripcion' => 'Viajes seguros, ventilados y sin estrés para visitas al veterinario o paseos con tu michi.',
-            'imagen' => 'images/banners/transportadores.jpg',
+            'imagen' => 'images/banners/transportadores.webp',
         ],
         'placas de identificación' => [
             'titulo' => 'Placas de identificación personalizadas para gatos',
             'descripcion' => 'Mantén siempre identificado y protegido a tu gato con placas ligeras, resistentes y con estilo.',
-            'imagen' => 'images/banners/placas.jpg',
+            'imagen' => 'images/banners/placas.webp',
         ],
         'ropa para gatos' => [
             'titulo' => 'Ropa y abrigos cómodos para gatos',
             'descripcion' => 'Prendas suaves y flexibles diseñadas especialmente para la comodidad y movilidad de tu felino.',
-            'imagen' => 'images/banners/ropa.jpg',
+            'imagen' => 'images/banners/ropa.webp',
         ],
         'treats para gatos' => [
             'titulo' => 'Treats y snacks saludables para gatos',
             'descripcion' => 'Premios irresistibles, cremosos y crocantes para consentir a tu michi en cualquier momento.',
-            'imagen' => 'images/banners/treats.jpg',
+            'imagen' => 'images/banners/treats.webp',
         ],
         'alimento seco' => [
             'titulo' => 'Alimento seco y croquetas para gatos',
             'descripcion' => 'Nutrición completa y balanceada para gatitos, adultos y gatos esterilizados.',
-            'imagen' => 'images/banners/alimento-seco.jpg',
+            'imagen' => 'images/banners/alimento-seco.webp',
         ],
         'alimento húmedo' => [
             'titulo' => 'Alimento húmedo, latas y sobres para gatos',
             'descripcion' => 'Deliciosos trocitos en salsa, patés y mousses que aportan hidratación extra cada día.',
-            'imagen' => 'images/banners/alimento-humedo.jpg',
+            'imagen' => 'images/banners/alimento-humedo.webp',
         ],
         'snacks' => [
             'titulo' => 'Snacks y premios para gatos',
             'descripcion' => 'Bocados saludables y cremosos ideales para premiar y fortalecer el vínculo con tu michi.',
-            'imagen' => 'images/banners/snacks.jpg',
+            'imagen' => 'images/banners/snacks.webp',
         ],
         'leches y fórmulas' => [
             'titulo' => 'Leches y fórmulas maternizadas para gatos',
             'descripcion' => 'Nutrición especializada y de fácil digestión para gatitos recién nacidos y en etapa de lactancia.',
-            'imagen' => 'images/banners/leches-formulas.jpg',
+            'imagen' => 'images/banners/leches-formulas.webp',
         ],
         'arena aglomerante' => [
             'titulo' => 'Arena aglomerante de bentonita para gatos',
             'descripcion' => 'Forma terrones firmes al instante, controla olores eficazmente y facilita la limpieza diaria del arenero.',
-            'imagen' => 'images/banners/arena-aglomerante.jpg',
+            'imagen' => 'images/banners/arena-aglomerante.webp',
         ],
         'arena de sílice' => [
             'titulo' => 'Arena de sílice y cristales absorbentes para gatos',
             'descripcion' => 'Máxima absorción de humedad y neutralización de olores de larga duración sin levantar polvo.',
-            'imagen' => 'images/banners/arena-silice.jpg',
+            'imagen' => 'images/banners/arena-silice.webp',
         ],
         'arena biodegradable' => [
             'titulo' => 'Arena biodegradable y ecológica para gatos',
             'descripcion' => 'Elaborada con fibras naturales de tofu, madera, maíz o guisante; suave para sus patitas y amigable con el planeta.',
-            'imagen' => 'images/banners/arena-biodegradable.jpg',
+            'imagen' => 'images/banners/arena-biodegradable.webp',
         ],
         'areneros y palas' => [
             'titulo' => 'Areneros, palas, tapetes y accesorios sanitarios',
             'descripcion' => 'Bandejas abiertas, cerradas, automáticas y accesorios prácticos para mantener la higiene perfecta en casa.',
-            'imagen' => 'images/banners/areneros-palas.jpg',
+            'imagen' => 'images/banners/areneros-palas.webp',
         ],
         'camas cueva' => [
             'titulo' => 'Camas cueva, iglús y refugios acogedores para gatos',
             'descripcion' => 'Espacios cerrados, cálidos y seguros donde tu gato podrá esconderse, relajarse y dormir profundamente.',
-            'imagen' => 'images/banners/camas-cueva.jpg',
+            'imagen' => 'images/banners/camas-cueva.webp',
         ],
         'camas acolchadas' => [
             'titulo' => 'Camas acolchadas, donas antiestrés y cojines para gatos',
             'descripcion' => 'Máxima suavidad y soporte ergonómico para siestas reparadoras en cualquier rincón de tu hogar.',
-            'imagen' => 'images/banners/camas-acolchadas.jpg',
+            'imagen' => 'images/banners/camas-acolchadas.webp',
         ],
         'hamacas de ventana' => [
             'titulo' => 'Hamacas de ventana y miradores colgantes para gatos',
             'descripcion' => 'El lugar favorito de tu michi para tomar el sol, observar el exterior y descansar en las alturas con total seguridad.',
-            'imagen' => 'images/banners/hamacas-ventana.jpg',
+            'imagen' => 'images/banners/hamacas-ventana.webp',
         ],
         'mantas' => [
             'titulo' => 'Mantas polares, térmicas e impermeables para gatos',
             'descripcion' => 'Protege tus muebles y mantén abrigado a tu felino con mantas ultrasuaves, lavables y resistentes.',
-            'imagen' => 'images/banners/mantas.jpg',
+            'imagen' => 'images/banners/mantas.webp',
         ],
         'cepillos y peines' => [
             'titulo' => 'Cepillos, deslanadores y peines para gatos',
             'descripcion' => 'Elimina el pelo muerto, previene bolas de pelo y mantén el pelaje de tu michi suave y brillante.',
-            'imagen' => 'images/banners/cepillos-peines.jpg',
+            'imagen' => 'images/banners/cepillos-peines.webp',
         ],
         'shampoo y limpieza' => [
             'titulo' => 'Shampoo, baño en seco y limpieza para gatos',
             'descripcion' => 'Fórmulas suaves y seguras diseñadas para el cuidado de la piel, pelaje, oídos y ojos de tu felino.',
-            'imagen' => 'images/banners/shampoo-limpieza.jpg',
+            'imagen' => 'images/banners/shampoo-limpieza.webp',
         ],
         'cortaúñas' => [
             'titulo' => 'Cortaúñas, tijeras y limas para gatos',
             'descripcion' => 'Herramientas ergonómicas y seguras con tope de precisión para recortar las uñas de tu gato sin estrés.',
-            'imagen' => 'images/banners/cortaunas.jpg',
+            'imagen' => 'images/banners/cortaunas.webp',
         ],
         'cuidado dental' => [
             'titulo' => 'Cuidado dental, pastas y cepillos para gatos',
             'descripcion' => 'Mantén sus encías sanas, combate el sarro y asegura un aliento fresco todos los días.',
-            'imagen' => 'images/banners/cuidado-dental.jpg',
+            'imagen' => 'images/banners/cuidado-dental.webp',
         ],
         'cañas y plumas' => [
             'titulo' => 'Cañas interactivas y varas con plumas para gatos',
             'descripcion' => 'Despierta el instinto cazador de tu gato y comparte momentos activos de juego y ejercicio.',
-            'imagen' => 'images/banners/canas-plumas.jpg',
+            'imagen' => 'images/banners/canas-plumas.webp',
         ],
         'pelotas interactivas' => [
             'titulo' => 'Pelotas interactivas y circuitos para gatos',
             'descripcion' => 'Pelotas automáticas, con luz LED y pistas de juego para mantener a tu felino entretenido por horas.',
-            'imagen' => 'images/banners/pelotas-interactivas.jpg',
+            'imagen' => 'images/banners/pelotas-interactivas.webp',
         ],
         'ratones y peluches' => [
             'titulo' => 'Ratones, peluches y juguetes con catnip para gatos',
             'descripcion' => 'Compañeros suaves y divertidos rellenos de hierba gatera o matatabi para morder, patear y abrazar.',
-            'imagen' => 'images/banners/ratones-peluches.jpg',
+            'imagen' => 'images/banners/ratones-peluches.webp',
         ],
         'túneles' => [
             'titulo' => 'Túneles plegables y guaridas de juego para gatos',
             'descripcion' => 'Pasadizos crujientes, en T o con cama integrada ideales para correr, esconderse y acechar.',
-            'imagen' => 'images/banners/tuneles.jpg',
+            'imagen' => 'images/banners/tuneles.webp',
         ],
     ];
 
@@ -1139,27 +1038,27 @@
         'arenas sanitarias' => [
             'titulo' => 'Arenas sanitarias y areneros para gatos',
             'descripcion' => 'Arenas aglomerantes, de sílice, biodegradables y los mejores areneros para mantener el espacio de tu gato siempre limpio y sin olores.',
-            'imagen' => 'images/banners/arenas-sanitarias.jpg',
+            'imagen' => 'images/banners/arenas-sanitarias.webp',
         ],
         'camas' => [
             'titulo' => 'Camas, hamacas y mantas para gatos',
             'descripcion' => 'Camas cueva, cojines acolchados, hamacas de ventana y mantas suaves diseñadas para el descanso perfecto de tu michi.',
-            'imagen' => 'images/banners/camas.jpg',
+            'imagen' => 'images/banners/camas.webp',
         ],
         'higiene' => [
             'titulo' => 'Higiene y cuidado personal para gatos',
             'descripcion' => 'Cepillos, shampoos suaves, cortaúñas y productos de higiene dental para mantener a tu gato limpio, sano y feliz.',
-            'imagen' => 'images/banners/higiene.jpg',
+            'imagen' => 'images/banners/higiene.webp',
         ],
         'juguetes' => [
             'titulo' => 'Juguetes interactivos y diversión para gatos',
             'descripcion' => 'Cañas con plumas, pelotas automáticas, ratones con catnip y túneles para estimular la mente y energía de tu michi.',
-            'imagen' => 'images/banners/juguetes.jpg',
+            'imagen' => 'images/banners/juguetes.webp',
         ],
         default => [
             'titulo' => $categoriaActual ? ($categoriaActual->nombre . ' para gatos') : 'Todo para tu michi',
             'descripcion' => 'Encuentra alimento, arena, camas, collares, juguetes y los mejores accesorios seleccionados para tu gato.',
-            'imagen' => 'images/banners/general.jpg',
+            'imagen' => 'images/banners/general.webp',
         ],
     };
 
@@ -1171,7 +1070,7 @@
     html, body {
         background: #ffffff !important;
         background-color: #ffffff !important;
-        overflow-x: hidden;
+        overflow-x: clip;
     }
     .shop-main {
         background: #ffffff !important;
@@ -4565,20 +4464,20 @@
                             <div class="dual-range-track"></div>
                             <div class="dual-range-fill" id="rangeFill"></div>
                             <input type="range" class="dual-range-input" id="sliderMin"
-                                   min="5" max="100" step="1" value="{{ max(5, min(100, (int) $minActual)) }}"
+                                   min="0" max="{{ $limitePrecio }}" step="0.01" value="{{ $minActual }}"
                                    aria-label="Precio mínimo">
                             <input type="range" class="dual-range-input" id="sliderMax"
-                                   min="5" max="100" step="1" value="{{ max(5, min(100, (int) $maxActual)) }}"
+                                   min="0" max="{{ $limitePrecio }}" step="0.01" value="{{ $maxActual }}"
                                    aria-label="Precio máximo">
                         </div>
 
-                        <input type="hidden" name="minimo" id="inputMinimo"
-                               value="{{ ($minActual > $minDefault) ? $minActual : '' }}">
-                        <input type="hidden" name="maximo" id="inputMaximo"
-                               value="{{ ($maxActual < $maxDefault) ? $maxActual : '' }}">
+                        <div class="price-range">
+                            <label>Mín. S/<input type="number" min="0" max="{{ $limitePrecio }}" step="0.01" name="minimo" id="inputMinimo" value="{{ $filtros['minimo'] ?? '' }}" placeholder="0.00"></label>
+                            <label>Máx. S/<input type="number" min="0" max="{{ $limitePrecio }}" step="0.01" name="maximo" id="inputMaximo" value="{{ $filtros['maximo'] ?? '' }}" placeholder="{{ $limitePrecio }}"></label>
+                        </div><button type="submit" class="btn" style="width:100%;margin-top:8px">Aplicar precio</button>
 
                         <div class="price-range-readout" id="priceReadout">
-                            s/ {{ (int) $minActual }} — s/ {{ (int) $maxActual }}
+                            S/ {{ number_format($minActual, 2) }} — S/ {{ number_format($maxActual, 2) }}
                         </div>
 
                         @if($hayFiltrosActivos)
@@ -4655,8 +4554,8 @@
                                     @php
                                         $mLower = mb_strtolower($marca['nombre']);
                                         $estaMarcada = in_array($mLower, $marcasSeleccionadas, true);
-                                        $mostrarContador = $esSeccionComederos && !empty($tipoComederoActivo);
-                                        $cantidadMarca = $mostrarContador ? ($conteoProductosPorMarca[$mLower] ?? 0) : null;
+                                        $mostrarContador = false;
+                                        $cantidadMarca = null;
                                     @endphp
                                     <label class="brand-option-row {{ ($mostrarContador && $cantidadMarca === 0) ? 'brand-zero-count' : '' }}">
                                         <span class="brand-left-check">
@@ -4764,9 +4663,9 @@
                                          alt="{{ $producto->nombre }}"
                                          loading="lazy"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <span class="fallback" style="display:none;">🐾</span>
+                                    <span class="fallback" style="display:none;"><img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy"></span>
                                 @else
-                                    <span class="fallback">🐾</span>
+                                    <span class="fallback"><img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy"></span>
                                 @endif
 
                                 @if($producto->stock_actual <= 0)
@@ -4910,12 +4809,12 @@
         setupCollapsiblePanel('btnToggleRatonesMarcas', 'panelRatonesMarcas');
         setupCollapsiblePanel('btnToggleTunelesMarcas', 'panelTunelesMarcas');
 
-        const minLimit = parseInt(sliderMin.min, 10);
-        const maxLimit = parseInt(sliderMax.max, 10);
+        const minLimit = parseFloat(sliderMin.min);
+        const maxLimit = parseFloat(sliderMax.max);
 
         const updateSliderUI = (activeThumb) => {
-            let valMin = parseInt(sliderMin.value, 10);
-            let valMax = parseInt(sliderMax.value, 10);
+            let valMin = parseFloat(sliderMin.value);
+            let valMax = parseFloat(sliderMax.value);
 
             if (valMin > valMax) {
                 if (activeThumb === 'min') {
@@ -4935,7 +4834,7 @@
 
             rangeFill.style.left = percentMin + '%';
             rangeFill.style.width = (percentMax - percentMin) + '%';
-            priceReadout.textContent = `s/ ${valMin} — s/ ${valMax}`;
+            priceReadout.textContent = `S/ ${valMin.toFixed(2)} — S/ ${valMax.toFixed(2)}`;
 
             inputMinimo.value = valMin > minLimit ? valMin : '';
             inputMaximo.value = valMax < maxLimit ? valMax : '';

@@ -10,7 +10,7 @@ $noDisponible = $articulos->contains(fn ($a) => !$a->estado || !$a->categoria_ac
     <div class="panel">
         @forelse($articulos as $articulo)
             <article class="cart-item">
-                <div class="product-picture">@if($articulo->imagen)<img src="{{ asset('storage/'.$articulo->imagen) }}" alt="{{ $articulo->nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="fallback" style="display:none">🐾</span>@else<span class="fallback">🐾</span>@endif</div>
+                <div class="product-picture">@if($articulo->imagen)<img src="{{ asset('storage/'.$articulo->imagen) }}" alt="{{ $articulo->nombre }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="fallback" style="display:none"><img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy"></span>@else<span class="fallback"><img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy"></span>@endif</div>
                 <div><h3>{{ $articulo->nombre }}</h3><p class="muted">S/ {{ number_format($articulo->precio,2) }} por unidad</p>
                     @if($articulo->estado && $articulo->categoria_activa && $articulo->stock_actual > 0)
                         <form class="actions" method="POST" action="{{ route('carrito.actualizar',$articulo->detalle_id) }}">@csrf @method('PATCH')<input type="number" name="cantidad" aria-label="Cantidad de {{ $articulo->nombre }}" min="1" max="{{ min(100,$articulo->stock_actual) }}" value="{{ $articulo->cantidad }}" required><button class="btn outline" type="submit">Actualizar</button></form>
@@ -19,7 +19,7 @@ $noDisponible = $articulos->contains(fn ($a) => !$a->estado || !$a->categoria_ac
                 <div><p><strong>S/ {{ number_format($articulo->precio*$articulo->cantidad,2) }}</strong></p><form method="POST" action="{{ route('carrito.quitar',$articulo->detalle_id) }}">@csrf<button class="btn outline" type="submit">Quitar</button></form></div>
             </article>
         @empty
-            <h2>Tu carrito está vacío 🐾</h2><p>Explora nuestro catálogo y elige lo que necesita tu gato.</p>
+            <img class="mimishi-empty-art" src="{{ asset('images/ilustraciones/carrito-vacio.webp') }}" alt="Ilustración de gato en caja" ><h2>Tu carrito está vacío</h2><p>Explora nuestro catálogo y elige lo que necesita tu gato.</p>
         @endforelse
         <a href="{{ route('productos.index') }}" class="btn outline" style="margin-top:20px">← Seguir comprando</a>
     </div>

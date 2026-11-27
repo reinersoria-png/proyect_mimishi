@@ -1,32 +1,9 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Nosotros | MIMISHI</title>
-    <link rel="stylesheet" href="{{ asset('css/mimishi-info.css') }}">
-</head>
-<body>
-
-<header class="navbar">
-    <div class="container nav-content">
-        <a href="{{ route('home') }}" class="logo">MIMISHI 🐾</a>
-
-        <nav class="nav-links">
-            <a href="{{ route('home') }}">Inicio</a>
-            <a href="{{ route('productos.index') }}">Productos</a>
-            <a href="{{ route('nosotros') }}">Nosotros</a>
-            <a href="{{ route('contacto') }}">Contacto</a>
-        </nav>
-
-        <a href="{{ route('productos.index') }}" class="btn btn-orange">
-            Explorar tienda
-        </a>
-    </div>
-</header>
-
-<section class="hero">
-    <div class="container hero-content">
+@extends('layouts.app')
+@section('title', 'Nosotros')
+@section('content')
+<div class="mimishi-info">
+<section class="mimishi-info-hero">
+    <div class="mimishi-info-inner">
         <div>
             <span class="eyebrow">CONOCE NUESTRA ESENCIA</span>
             <h1>Un mundo más feliz para tu michi.</h1>
@@ -39,13 +16,13 @@
             </a>
         </div>
 
-        <div class="hero-art" aria-hidden="true">🐈</div>
+        <div class="mimishi-info-art mimishi-photo-frame"><img src="{{ asset('images/nosotros/bienvenida.webp') }}" alt="Artículos y gato en un ambiente acogedor" ></div>
     </div>
 </section>
 
-<section class="section">
-    <div class="container">
-        <div class="section-heading">
+<section class="mimishi-info-section">
+    <div class="mimishi-info-container">
+        <div class="mimishi-info-heading">
             <h2>¿Quiénes somos?</h2>
             <p>
                 Una tienda enfocada en productos que acompañan
@@ -53,15 +30,13 @@
             </p>
         </div>
 
-        <div class="feature">
-            <div class="feature-visual" aria-hidden="true">🐱🧡</div>
+        <div class="mimishi-info-feature">
+            <div class="mimishi-info-visual mimishi-photo-frame"><img src="{{ asset('images/nosotros/historia.webp') }}" alt="Ilustración fotográfica del cuidado de gatos" loading="lazy"></div>
             <div>
                 <span class="eyebrow">NUESTRA HISTORIA</span>
                 <h2>Nacimos del amor por los gatos</h2>
                 <p>
-                    MIMISHI es una propuesta de tienda especializada
-                    en artículos para gatos. Buscamos reunir juguetes,
-                    accesorios y productos de cuidado en un solo lugar.
+                    MIMISHI es una tienda especializada en artículos para gatos. Reunimos alimentos, juguetes, accesorios y nuestra propia marca de arena sanitaria en un solo lugar.
                 </p>
                 <p>
                     Queremos que encontrar lo necesario para tu michi
@@ -72,16 +47,16 @@
     </div>
 </section>
 
-<section class="section">
-    <div class="container">
-        <div class="section-heading">
+<section class="mimishi-info-section">
+    <div class="mimishi-info-container">
+        <div class="mimishi-info-heading">
             <h2>Lo que nos mueve</h2>
             <p>Los principios que orientan nuestra propuesta.</p>
         </div>
 
-        <div class="cards">
-            <article class="card">
-                <div class="card-icon">🎯</div>
+        <div class="mimishi-info-cards">
+            <article class="mimishi-info-card">
+                <div class="mimishi-info-icon">🎯</div>
                 <h3>Nuestra misión</h3>
                 <p>
                     Facilitar el acceso a productos para gatos
@@ -90,8 +65,8 @@
                 </p>
             </article>
 
-            <article class="card">
-                <div class="card-icon">✨</div>
+            <article class="mimishi-info-card">
+                <div class="mimishi-info-icon">✨</div>
                 <h3>Nuestra visión</h3>
                 <p>
                     Ser una tienda reconocida por su especialización,
@@ -100,8 +75,8 @@
                 </p>
             </article>
 
-            <article class="card">
-                <div class="card-icon">❤️</div>
+            <article class="mimishi-info-card">
+                <div class="mimishi-info-icon">❤️</div>
                 <h3>Nuestros valores</h3>
                 <p>
                     Amor por los animales, responsabilidad,
@@ -113,7 +88,7 @@
     </div>
 </section>
 
-<section class="cta">
+<section class="mimishi-info-cta">
     <h2>Tu michi merece lo mejor 🐾</h2>
     <p>Explora nuestras categorías y encuentra algo especial.</p>
     <a href="{{ route('productos.index') }}" class="btn btn-orange">
@@ -121,16 +96,5 @@
     </a>
 </section>
 
-<footer class="footer">
-    <h2>MIMISHI 🐱</h2>
-    <p>Juguetes • Accesorios • Amor</p>
-    <div class="footer-links">
-        <a href="{{ route('home') }}">Inicio</a>
-        <a href="{{ route('nosotros') }}">Nosotros</a>
-        <a href="{{ route('contacto') }}">Contacto</a>
-    </div>
-    <small>© {{ date('Y') }} MIMISHI</small>
-</footer>
-
-</body>
-</html>
+</div>
+@endsection

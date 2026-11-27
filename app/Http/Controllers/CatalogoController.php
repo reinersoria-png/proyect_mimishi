@@ -45,6 +45,37 @@ class CatalogoController extends Controller
 
     public function index(Request $request)
     {
+        $reglasAdicionales = ['marcas' => 'nullable|array|max:30', 'marcas.*' => 'string|max:100'];
+        foreach (['alimento_edad','tipo_comedero','rascador_material','ropa_sexo','ropa_talla','treats_sabor'] as $campo) {
+            $reglasAdicionales[$campo] = 'nullable|string|max:100';
+        }
+        foreach ([
+            'snacks_sabores', 'snacks_texturas',
+            'leches_tipos', 'leches_etapas', 'leches_presentaciones',
+            'arena_aglom_aromas', 'arena_aglom_pesos', 'arena_aglom_granos',
+            'arena_silice_aromas', 'arena_silice_presentaciones',
+            'arena_bio_materiales', 'arena_bio_aromas',
+            'areneros_tipos', 'areneros_tamanos',
+            'camas_cueva_materiales', 'camas_cueva_formas', 'camas_cueva_colores',
+            'camas_acolchadas_estilos', 'camas_acolchadas_tamanos', 'camas_acolchadas_colores',
+            'hamacas_sujecion', 'hamacas_diseno', 'hamacas_peso',
+            'mantas_tipos', 'mantas_tamanos', 'mantas_colores',
+            'cepillos_tipos', 'cepillos_pelo',
+            'shampoo_tipos', 'shampoo_beneficios',
+            'cortaunas_tipos',
+            'dental_formatos', 'dental_sabores',
+            'canas_tipos', 'canas_caracteristicas',
+            'pelotas_tipos', 'pelotas_caracteristicas',
+            'ratones_tipos', 'ratones_caracteristicas',
+            'tuneles_diseno', 'tuneles_material',
+            'rascador_colores', 'rascador_tipos',
+            'ropa_tipos',
+        ] as $campo) {
+            $reglasAdicionales[$campo] = 'nullable|array|max:30';
+            $reglasAdicionales[$campo.'.*'] = 'string|max:100';
+        }
+        $request->validate($reglasAdicionales);
+
         $filtros = $request->validate([
             'buscar' => 'nullable|string|max:200',
             'categoria' => 'nullable|integer|min:1',
@@ -178,7 +209,9 @@ class CatalogoController extends Controller
         $productos = $consulta->orderBy('p.id')->paginate(12)->withQueryString();
         $categorias = Categoria::where('estado', true)->orderBy('nombre')->get();
 
-        return view('productos.index', compact('productos', 'categorias', 'filtros'));
+        $precioMaximo = (float) (DB::table('productos as p')->join('categorias as c','c.id','=','p.categoria_id')->where('p.estado',true)->where('c.estado',true)->max('p.precio') ?? 0);
+        $limitePrecio = max(1, ceil($precioMaximo), ceil((float)($filtros['minimo'] ?? 0)), ceil((float)($filtros['maximo'] ?? 0)));
+        return view('productos.index', compact('productos', 'categorias', 'filtros', 'limitePrecio'));
     }
 
     public function show(int $producto)

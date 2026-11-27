@@ -443,15 +443,15 @@
 
             <div class="formgrid-2">
                 <div class="field-group">
-                    <label for="sku_numero">SKU (Prefijo automático + número editable) *</label>
+                    <label for="sku_numero">SKU (código único del producto) *</label>
                     <div class="sku-builder-wrap">
                         <span class="sku-prefix-badge" id="skuPrefixBadge">MIM-</span>
                         <input type="text"
-                               id="sku_numero"
+                               id="sku_numero" @readonly($esEdicion)
                                maxlength="15"
                                placeholder="01"
                                autocomplete="off">
-                        <button type="button" class="btn-sku-reset" id="btnSugerirSku" title="Usar siguiente número disponible">
+                        <button type="button" class="btn-sku-reset" id="btnSugerirSku" @disabled($esEdicion) title="Usar siguiente número disponible">
                             Sugerir sig.
                         </button>
                     </div>
@@ -480,9 +480,8 @@
             <div class="formgrid-2">
                 <div class="field-group">
                     <label for="marca">Marca</label>
-                    <select id="marca" name="marca">
-                        <option value="">Selecciona una marca (opcional)</option>
-                    </select>
+                    <input id="marca" name="marca" list="marcasSugeridas" value="{{ $marcaActual }}" maxlength="100" placeholder="Sin marca / Genérico">
+                    <datalist id="marcasSugeridas"></datalist>
                     @error('marca') <div class="error">{{ $message }}</div> @enderror
                 </div>
 
@@ -641,6 +640,14 @@
         }
 
         function aplicarPrefijoCategoria(forzarSugerido = false) {
+            if (esEdicion) {
+                prefijoActual = '';
+                skuPrefixBadge.textContent = 'SKU';
+                inputSkuNumero.value = skuInicial;
+                skuHelperText.textContent = 'El SKU se conserva al editar el producto.';
+                actualizarSkuCompleto();
+                return;
+            }
             const opcionCat = selectCategoria.options[selectCategoria.selectedIndex];
             const nombreCat = opcionCat ? (opcionCat.dataset.nombre || '').trim() : '';
             const prefijo = configCatalogo.prefijosSku[nombreCat] || 'MIM-';
@@ -740,7 +747,7 @@
         function renderizarSubcategorias(usarValorInicial = false) {
             const opcionCat = selectCategoria.options[selectCategoria.selectedIndex];
             const nombreCat = opcionCat ? (opcionCat.dataset.nombre || '').trim() : '';
-            const subcats = configCatalogo.subcategoriasPorCategoria[nombreCat] || [];
+            const subcats = configCatalogo.subcategoriasPorCategoria[nombreCat] || ['General'];
 
             selectSubcategoria.innerHTML = '';
 
@@ -774,23 +781,18 @@
             const subcatVal = selectSubcategoria.value.trim();
             const subLower = subcatVal.toLowerCase();
 
+            const cat = (selectCategoria.options[selectCategoria.selectedIndex]?.dataset.nombre || '').trim();
+            const exclusiva = ['arena','arenas','arenas sanitarias'].includes(cat) && subLower !== 'areneros y palas';
             const marcas = configCatalogo.marcasPorSubcategoria[subLower] || [];
-            selectMarca.innerHTML = '<option value="">Sin marca / Genérico</option>';
-
-            const marcasUnicas = [...new Set(marcas)];
-            if (usarValorInicial && marcaInicial && !marcasUnicas.some(m => m.toLowerCase() === marcaInicial.toLowerCase())) {
-                marcasUnicas.push(marcaInicial);
+            const lista = document.getElementById('marcasSugeridas');
+            lista.replaceChildren();
+            for (const marca of marcas) {
+                const opt = document.createElement('option'); opt.value = marca; lista.appendChild(opt);
             }
-
-            marcasUnicas.forEach(marca => {
-                const opt = document.createElement('option');
-                opt.value = marca;
-                opt.textContent = marca;
-                if (usarValorInicial && marcaInicial && marca.toLowerCase() === marcaInicial.toLowerCase()) {
-                    opt.selected = true;
-                }
-                selectMarca.appendChild(opt);
-            });
+            selectMarca.readOnly = exclusiva;
+            if (exclusiva) selectMarca.value = 'MIMISHI';
+            else if (usarValorInicial) selectMarca.value = marcaInicial || '';
+            else if (selectMarca.value === 'MIMISHI') selectMarca.value = '';
 
             const gruposFiltros = configCatalogo.filtrosPorSubcategoria[subLower] || null;
             listaGruposFiltros.innerHTML = '';
@@ -857,7 +859,7 @@
         });
 
         selectSubcategoria.addEventListener('change', () => renderizarFiltrosYMarcas(false));
-        selectMarca.addEventListener('change', actualizarVistaPrevia);
+        selectMarca.addEventListener('input', actualizarVistaPrevia);
         inputNombre.addEventListener('input', actualizarVistaPrevia);
         inputPresentacion.addEventListener('input', actualizarVistaPrevia);
         inputPrecio.addEventListener('input', actualizarVistaPrevia);

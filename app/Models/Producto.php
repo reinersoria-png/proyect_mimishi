@@ -50,7 +50,7 @@ class Producto extends Model
     {
         return $this->belongsToMany(
             Promocion::class,
-            'promocion_producto',
+            'promocion_productos',
             'producto_id',
             'promocion_id'
         )->withPivot('precio_promocional')

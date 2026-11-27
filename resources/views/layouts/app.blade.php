@@ -457,6 +457,7 @@
         .footer-columns { grid-template-columns: 1fr; }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
 </head>
 <body>
 @php
@@ -473,33 +474,7 @@
         ?? $navCategorias->first(fn($c) => str_contains(mb_strtolower($c->nombre), 'accesorio'));
 @endphp
 
-<header class="shop-header">
-    <a href="{{ route('home') }}"><img src="{{ asset('images/LogoMimishi.png') }}" alt="MIMISHI" class="logo"></a>
-    <nav>
-        @auth
-            @if(auth()->user()->hasRole('Administrador'))
-                <a href="{{ route('admin.dashboard') }}">Administración</a>
-            @else
-                <a href="{{ route('perfil.edit') }}">Mi perfil</a><a href="{{ route('pedidos.index') }}">Mis pedidos</a><a href="{{ route('reclamos.index') }}">Reclamos</a><a href="{{ route('notificaciones.index') }}">Notificaciones</a><a href="{{ route('carrito.index') }}">🛒 Mi carrito</a>
-            @endif
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn" type="submit">Salir</button></form>
-        @else
-            <a href="{{ route('login.form') }}">Ingresar</a><a class="btn" href="{{ route('registro.form') }}">Crear cuenta</a>
-        @endauth
-    </nav>
-</header>
-
-<!-- BARRA FLOTANTE (APARECE AL BAJAR LA PÁGINA) -->
-<nav class="floating-navbar" id="floatingNavbar" aria-label="Navegación rápida">
-    <a href="{{ route('home') }}" class="floating-logo">🐾</a>
-    <a href="{{ route('home') }}" class="nav-item">Inicio</a>
-    <a href="{{ route('home') }}#blogs" class="nav-item">Blogs</a>
-    <button type="button" class="nav-item" id="productosMenuBtn" aria-expanded="false" aria-controls="productosMegaMenu">
-        Productos <span class="nav-chevron">&#9662;</span>
-    </button>
-    <a href="{{ route('nosotros') }}" class="nav-item">Nosotros</a>
-    <a href="{{ route('contacto') }}" class="nav-item">Contacto</a>
-</nav>
+@include('partials.tienda-nav')
 
 <!-- FONDO OSCURECIDO Y MEGA MENÚ DE PRODUCTOS -->
 <div class="mega-backdrop" id="megaBackdrop"></div>
@@ -560,7 +535,7 @@
                     <li><a href="{{ route('nosotros') }}">Quiénes somos</a></li>
                     <li><a href="{{ route('contacto') }}">Contáctanos</a></li>
                     <li><a href="{{ route('informacion') }}#preguntas-frecuentes">Preguntas frecuentes (FAQ)</a></li>
-                    <li><a href="{{ route('home') }}#blogs">Blog gatuno / Consejos</a></li>
+                    <li><a href="{{ route('blog.index') }}">Blog gatuno / Consejos</a></li>
                 </ul>
             </div>
 
@@ -617,8 +592,8 @@
                 <h5>Métodos de pago</h5>
                 <small>Entorno de pruebas</small>
                 <div class="payment-badges">
-                    <span class="pay-badge pay-yape">Yape</span>
-                    <span class="pay-badge pay-card">VISA / MC</span>
+                    <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape" ></span>
+                    <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas" > VISA / MC</span>
                 </div>
             </div>
 
@@ -645,42 +620,7 @@
     </div>
 </footer>
 
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const floatingNav = document.getElementById('floatingNavbar');
-        const prodBtn = document.getElementById('productosMenuBtn');
-        const megaMenu = document.getElementById('productosMegaMenu');
-        const megaBackdrop = document.getElementById('megaBackdrop');
 
-        const toggleMegaMenu = (forceState) => {
-            const isOpen = typeof forceState === 'boolean'
-                ? forceState
-                : !megaMenu.classList.contains('open');
-            megaMenu.classList.toggle('open', isOpen);
-            megaBackdrop.classList.toggle('open', isOpen);
-            prodBtn.classList.toggle('active', isOpen);
-            prodBtn.setAttribute('aria-expanded', String(isOpen));
-        };
-
-        prodBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleMegaMenu();
-        });
-
-        megaBackdrop.addEventListener('click', () => toggleMegaMenu(false));
-        megaMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => toggleMegaMenu(false));
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') toggleMegaMenu(false);
-        });
-
-        window.addEventListener('scroll', () => {
-            const isVisible = window.scrollY > 140;
-            floatingNav.classList.toggle('visible', isVisible);
-            if (!isVisible) toggleMegaMenu(false);
-        }, { passive: true });
-    });
-</script>
+@include('partials.auth-modal')
+<script src="{{ asset('js/tienda-unificada.js') }}" defer></script>
 </body></html>
