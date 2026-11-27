@@ -11,17 +11,20 @@ class Producto extends Model
 
     protected $fillable = [
         'categoria_id',
+        'subcategoria',
         'sku',
         'nombre',
         'descripcion',
         'marca',
         'presentacion',
+        'filtros',
         'precio',
         'estado',
     ];
 
     protected $casts = [
         'precio' => 'decimal:2',
+        'filtros' => 'array',
         'estado' => 'boolean',
     ];
 
