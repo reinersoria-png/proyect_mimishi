@@ -10,7 +10,7 @@
 <h2>Datos de contacto</h2>
 <div class="checkout-fields">
 <label>Destinatario<input name="destinatario" value="{{ old('destinatario', auth()->user()->name) }}" maxlength="150" required></label>
-<label>Teléfono<input name="telefono_entrega" value="{{ old('telefono_entrega', auth()->user()->telefono) }}" maxlength="20" required></label>
+<label>Teléfono<input name="telefono_entrega" value="{{ old('telefono_entrega', auth()->user()->telefono) }}" type="tel" inputmode="numeric" maxlength="9" pattern="9[0-9]{8}" title="9 dígitos empezando por 9" required></label>
 </div>
 <h2>Dirección de entrega</h2>
 <label>Zona de cobertura<select name="zona_id" id="zona" required><option value="" data-costo="0">Selecciona tu zona</option>@foreach($zonas as $z)<option value="{{ $z->id }}" data-costo="{{ $z->costo_envio }}" @selected((string)old('zona_id', ($direccion && $direccion->departamento === $z->departamento && $direccion->provincia === $z->provincia) ? $z->id : '') === (string)$z->id)>{{ $z->nombre }} — {{ $z->tipo_entrega === 'propio' ? 'Delivery MIMISHI' : 'Transportista externo' }} · S/ {{ number_format($z->costo_envio,2) }}</option>@endforeach</select></label>

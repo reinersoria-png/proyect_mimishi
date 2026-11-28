@@ -28,7 +28,9 @@
                     value="{{ old('nombre', $categoria->nombre) }}"
                     maxlength="100"
                     required
+                    @readonly(in_array(mb_strtolower(trim($categoria->nombre)),array_merge(array_keys(\App\Support\CatalogoConfig::opciones()['subcategoriasPorCategoria']),['arena','arenas']),true))
                 >
+                @if(in_array(mb_strtolower(trim($categoria->nombre)),array_merge(array_keys(\App\Support\CatalogoConfig::opciones()['subcategoriasPorCategoria']),['arena','arenas']),true))<small class="muted">Familia principal: su nombre se conserva para mantener las subcategorías y filtros.</small>@endif
                 @error('nombre')
                     <div class="error">{{ $message }}</div>
                 @enderror

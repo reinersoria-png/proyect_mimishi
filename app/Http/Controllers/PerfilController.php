@@ -15,7 +15,7 @@ class PerfilController extends Controller
     public function update(Request $request)
     {
         $usuario=$request->user();
-        $datos=$request->validate(['name'=>'required|string|max:150','email'=>['required','email','max:150',Rule::unique('users','email')->ignore($usuario->id)],'telefono'=>'required|string|max:20']);
+        $datos=$request->validate(['name'=>'required|string|max:150','email'=>['required','email','max:150',Rule::unique('users','email')->ignore($usuario->id)],'telefono'=>['required','string','regex:/^9[0-9]{8}$/']], ['telefono.regex'=>'Ingresa un celular de 9 dígitos que empiece por 9.']);
         if ($usuario->email !== $datos['email']) $usuario->email_verified_at=null;
         $usuario->fill($datos)->save();
         return back()->with('success','Perfil actualizado.');

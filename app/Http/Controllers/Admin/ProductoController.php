@@ -46,14 +46,23 @@ class ProductoController extends Controller
 
     public function index(Request $request)
     {
-        $buscar = $request->validate(['buscar' => 'nullable|string|max:100'])['buscar'] ?? '';
+        $f = $request->validate(['buscar'=>'nullable|string|max:100','categoria'=>'nullable|integer|exists:categorias,id','marca'=>'nullable|string|max:100','estado'=>'nullable|in:0,1','stock'=>'nullable|in:disponible,bajo,agotado']);
+        $buscar = $f['buscar'] ?? '';
+        $categorias = Categoria::orderBy('nombre')->get();
+        $marcas = Producto::whereNotNull('marca')->where('marca','<>','')->distinct()->orderBy('marca')->pluck('marca');
         $productos = Producto::with('categoria', 'inventario')
             ->when($buscar, fn($q) => $q->where(fn($q) => $q->where('nombre', 'like', '%' . $buscar . '%')->orWhere('sku', 'like', '%' . $buscar . '%')))
+            ->when(isset($f['categoria']), fn($q) => $q->where('categoria_id',$f['categoria']))
+            ->when(isset($f['marca']), fn($q) => $q->where('marca',$f['marca']))
+            ->when(isset($f['estado']), fn($q) => $q->where('estado',$f['estado']))
+            ->when(($f['stock'] ?? '') === 'disponible', fn($q) => $q->whereHas('inventario',fn($i)=>$i->where('stock_actual','>',0)))
+            ->when(($f['stock'] ?? '') === 'bajo', fn($q) => $q->whereHas('inventario',fn($i)=>$i->whereColumn('stock_actual','<=','stock_minimo')->where('stock_actual','>',0)))
+            ->when(($f['stock'] ?? '') === 'agotado', fn($q) => $q->where(fn($i)=>$i->whereDoesntHave('inventario')->orWhereHas('inventario',fn($x)=>$x->where('stock_actual',0))))
             ->orderBy('nombre')
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.productos.index', compact('productos', 'buscar'));
+        return view('admin.productos.index', compact('productos', 'buscar', 'categorias', 'marcas'));
     }
 
     public function create()
@@ -98,19 +107,20 @@ class ProductoController extends Controller
             $request->merge(['sku' => mb_strtoupper(trim($request->input('sku')))]);
         }
         $datos = $request->validate([
-            'categoria_id' => ['required', Rule::exists('categorias', 'id')->where(fn($q) => $q->where(fn($q) => $q->where('estado', true)->orWhere('id', $producto->categoria_id)))],
+            'categoria_id' => ['required', 'integer', Rule::exists('categorias', 'id')->where(fn($q) => $q->where(fn($q) => $q->where('estado', true)->orWhere('id', $producto->categoria_id)))],
             'subcategoria' => 'required|string|max:100',
             'sku' => $producto->exists ? ['nullable', 'string', 'max:50'] : ['required', 'string', 'max:50', Rule::unique('productos', 'sku')],
             'nombre' => 'required|string|max:200',
-            'descripcion' => 'nullable|string',
+            'descripcion' => 'nullable|string|max:10000',
             'marca' => 'nullable|string|max:100',
             'presentacion' => 'nullable|string|max:100',
-            'filtros' => 'nullable|array',
-            'filtros.*' => 'nullable|array',
+            'filtros' => 'nullable|array|max:30',
+            'filtros.*' => 'nullable|array|max:30',
             'filtros.*.*' => 'string|max:100',
-            'precio' => 'required|numeric|min:0|max:99999999.99',
+            'precio' => 'required|numeric|min:0.01|max:99999999.99|decimal:0,2',
             'estado' => 'required|boolean',
             'stock_actual' => 'required|integer|min:0|max:1000000',
+            'stock_original' => $producto->exists ? 'required|integer|min:0' : 'nullable|integer|min:0',
             'stock_minimo' => 'required|integer|min:0|max:1000000',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
@@ -140,18 +150,33 @@ class ProductoController extends Controller
         $datos['filtros'] = $filtrosLimpios;
         $datos['descripcion'] = trim(preg_replace('/\n?\[Filtros:.*?\]\s*$/s', '', $datos['descripcion'] ?? ''));
 
+        $idProducto = $producto->exists ? $producto->id : null;
         $ruta = $request->hasFile('imagen') ? $request->file('imagen')->store('productos', 'public') : null;
 
         try {
-            DB::transaction(function () use ($request, $producto, $datos, $ruta) {
-                $producto->fill(collect($datos)->except(['stock_actual', 'stock_minimo', 'imagen'])->all())->save();
+            DB::transaction(function () use ($request, $idProducto, $datos, $ruta) {
+                $producto = $idProducto ? Producto::whereKey($idProducto)->lockForUpdate()->firstOrFail() : new Producto();
+                $categoriaActual = Categoria::whereKey($datos['categoria_id'])->lockForUpdate()->firstOrFail();
+                if (!$categoriaActual->estado && (int)$producto->categoria_id !== (int)$categoriaActual->id) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['categoria_id'=>'La categoría ya no está activa.']);
+                }
+                if (!in_array($datos['subcategoria'], \App\Support\CatalogoConfig::subcategorias($categoriaActual->nombre), true)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['subcategoria'=>'La categoría cambió. Recarga el formulario.']);
+                }
+                if (\App\Support\CatalogoConfig::arenaExclusiva($categoriaActual->nombre,$datos['subcategoria']) && ($datos['marca'] ?? '') !== 'MIMISHI') {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['marca'=>'La arena debe ser MIMISHI.']);
+                }
+                $producto->fill(collect($datos)->except(['stock_actual', 'stock_original', 'stock_minimo', 'imagen'])->all())->save();
 
                 $inventario = Inventario::where('producto_id', $producto->id)->lockForUpdate()->first();
                 if (!$inventario) {
                     $inventario = Inventario::create(['producto_id' => $producto->id, 'stock_actual' => 0, 'stock_minimo' => $datos['stock_minimo']]);
                 }
 
-                $anterior = $inventario->stock_actual;
+                $anterior = (int) $inventario->stock_actual;
+                if (isset($datos['stock_original']) && $anterior !== (int)$datos['stock_original']) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['stock_actual'=>'El stock cambió mientras editabas. Abre de nuevo el producto desde el listado para ver la cantidad actual antes de guardar.']);
+                }
                 $nuevo = (int) $datos['stock_actual'];
                 $inventario->update([
                     'stock_actual' => $nuevo,
@@ -163,11 +188,11 @@ class ProductoController extends Controller
                     DB::table('movimientos_inventario')->insert([
                         'inventario_id' => $inventario->id,
                         'user_id' => $request->user()->id,
-                        'tipo_movimiento' => 'ajuste',
+                        'tipo_movimiento' => $idProducto ? 'ajuste' : 'entrada',
                         'cantidad' => abs($nuevo - $anterior),
                         'stock_anterior' => $anterior,
                         'stock_posterior' => $nuevo,
-                        'motivo' => 'Actualización administrativa',
+                        'motivo' => $idProducto ? 'Actualización administrativa' : 'Stock inicial del producto',
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
@@ -185,10 +210,13 @@ class ProductoController extends Controller
                         'updated_at' => now(),
                     ]);
                 }
-            });
+            }, 3);
         } catch (\Throwable $e) {
             if ($ruta) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($ruta);
+            }
+            if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException && str_contains(strtolower($e->getMessage()), 'sku')) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['sku'=>'Ese SKU acaba de registrarse. Abre un formulario nuevo para obtener el siguiente código.']);
             }
             throw $e;
         }

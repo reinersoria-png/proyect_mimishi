@@ -6,9 +6,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 class ReclamoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $reclamos=DB::table('reclamos as r')->leftJoin('pedidos as p','p.id','=','r.pedido_id')->select('r.*','p.numero_pedido')->latest('r.id')->paginate(15);
+        $f=$request->validate(['estado'=>'nullable|in:pendiente,en_revision,resuelto','buscar'=>'nullable|string|max:100']);
+        $reclamos=DB::table('reclamos as r')->leftJoin('pedidos as p','p.id','=','r.pedido_id')->select('r.*','p.numero_pedido')->when(isset($f['estado']),fn($q)=>$q->where('r.estado',$f['estado']))->when(!empty($f['buscar']),fn($q)=>$q->where(fn($x)=>$x->where('r.numero_reclamo','like','%'.$f['buscar'].'%')->orWhere('r.nombre_cliente','like','%'.$f['buscar'].'%')))->latest('r.id')->paginate(15)->withQueryString();
         return view('admin.reclamos',compact('reclamos'));
     }
     public function update(Request $request,int $reclamo)

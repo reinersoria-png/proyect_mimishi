@@ -296,6 +296,100 @@
             border-color: #2b87d3;
         }
 
+
+        .admin-main-content .card {
+            background: #ffffff;
+            border: 1px solid #dce1e7;
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+        .admin-main-content .card h2 {
+            font-size: 18px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .admin-main-content .muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+        .admin-main-content .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: #075985;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .admin-main-content .formgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .admin-main-content .formgrid > div,
+        .admin-main-content .formgrid > label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .admin-main-content label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .admin-main-content textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .admin-main-content .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .admin-main-content .toolbar label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .admin-main-content .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .admin-main-content .metric {
+            display: block;
+            margin-top: 8px;
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .admin-main-content .link-btn {
+            color: #2b87d3;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .admin-main-content .link-btn:hover {
+            text-decoration: underline;
+        }
+        .admin-main-content .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .admin-main-content .section-title h2 {
+            margin: 0;
+        }
+
         @media (max-width: 820px) {
             .admin-shell {
                 flex-direction: column;

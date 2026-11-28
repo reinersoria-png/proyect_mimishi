@@ -497,7 +497,7 @@
             <div class="formgrid-2">
                 <div class="field-group">
                     <label for="precio">Precio (S/) *</label>
-                    <input type="number" step="0.01" min="0" id="precio"
+                    <input type="number" step="0.01" min="0.01" max="99999999.99" id="precio"
                            name="precio" required placeholder="0.00"
                            value="{{ old('precio', $producto->precio) }}">
                     @error('precio') <div class="error">{{ $message }}</div> @enderror
@@ -515,9 +515,12 @@
 
             <div class="formgrid-2">
                 <div class="field-group">
+                    @if($producto->exists)<input type="hidden" name="stock_original" value="{{ old('stock_original', $producto->inventario?->stock_actual ?? 0) }}">@endif
                     <label for="stock_actual">Stock actual *</label>
                     <input type="number" id="stock_actual" name="stock_actual" min="0" max="1000000"
-                           value="{{ old('stock_actual', $producto->inventario?->stock_actual ?? 10) }}" required>
+                           value="{{ old('stock_actual', $producto->inventario?->stock_actual ?? ($producto->exists ? 0 : 10)) }}" required>
+                    @error('stock_actual') <div class="error">{{ $message }}</div> @enderror
+                    @if($producto->exists)<small class="muted">Si el stock cambia durante la edición, deberás volver a abrir el formulario.</small>@endif
                 </div>
 
                 <div class="field-group">

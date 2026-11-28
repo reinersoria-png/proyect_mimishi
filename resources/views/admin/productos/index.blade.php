@@ -154,23 +154,15 @@
 
 <div class="admin-card-container">
     <div class="admin-header-bar">
-        <form class="search-group" method="GET" action="{{ route('admin.productos.index') }}">
-            <input type="text"
-                   name="buscar"
-                   class="search-input-clean"
-                   placeholder="Buscar por nombre o SKU..."
-                   value="{{ $buscar }}">
-            <button type="submit" class="btn-modern btn-slate">Buscar</button>
-            @if(!empty($buscar))
-                <a href="{{ route('admin.productos.index') }}" class="btn-modern btn-ghost">Limpiar</a>
-            @endif
-        </form>
-
         <a class="btn-modern btn-blue" href="{{ route('admin.productos.create') }}">
             + Nuevo producto
         </a>
     </div>
 
+    <form class="toolbar" method="GET" action="{{ route('admin.productos.index') }}" style="padding:12px;flex-wrap:wrap">
+        <input class="search-input-clean" name="buscar" value="{{ $buscar }}" placeholder="Buscar por nombre o SKU">
+        <select name="categoria" aria-label="Categoría"><option value="">Todas las categorías</option>@foreach($categorias as $c)<option value="{{ $c->id }}" @selected((string)$c->id===request('categoria'))>{{ $c->nombre }}</option>@endforeach</select><select name="marca" aria-label="Marca"><option value="">Todas las marcas</option>@foreach($marcas as $m)<option value="{{ $m }}" @selected(request('marca')===$m)>{{ $m }}</option>@endforeach</select><select name="estado" aria-label="Estado"><option value="">Todos los estados</option><option value="1" @selected(request('estado')==='1')>Activos</option><option value="0" @selected(request('estado')==='0')>Inactivos</option></select><select name="stock" aria-label="Todo el stock"><option value="">Todo el stock</option>@foreach(['disponible'=>'Disponible','bajo'=>'Stock bajo','agotado'=>'Agotado'] as $valor=>$texto)<option value="{{ $valor }}" @selected(request('stock')===$valor)>{{ $texto }}</option>@endforeach</select><button>Filtrar</button><a href="{{ route('admin.productos.index') }}">Limpiar</a>
+    </form>
     <div class="modern-table-wrap">
         <table class="modern-table">
             <thead>

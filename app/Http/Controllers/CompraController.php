@@ -179,13 +179,13 @@ class CompraController extends Controller
     {
         $datos = $request->validate([
             'destinatario' => ['required', 'string', 'max:150'],
-            'telefono_entrega' => ['required', 'string', 'max:20'],
+            'telefono_entrega' => ['required', 'string', 'regex:/^9[0-9]{8}$/'],
             'zona_id' => ['required', 'integer', 'exists:zonas_entrega,id'],
             'distrito_entrega' => ['required', 'string', 'max:100'],
             'direccion_entrega' => ['required', 'string', 'max:255'],
             'referencia_entrega' => ['nullable', 'string', 'max:255'],
             'observaciones' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ], ['telefono_entrega.regex' => 'Ingresa un celular de 9 dígitos que empiece por 9.']);
 
         $pedidoId = DB::transaction(function () use ($request, $datos) {
             $carrito = DB::table('carritos')

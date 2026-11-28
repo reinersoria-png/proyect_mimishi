@@ -70,6 +70,8 @@ Route::middleware(['auth', 'role:Administrador', 'permission:productos.gestionar
     ->group(function () {
 
         Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::patch('/clientes/{cliente}/estado', [\App\Http\Controllers\Admin\ClienteController::class,'estado'])->whereNumber('cliente')->name('clientes.estado');
+        Route::get('/inventario/movimientos', [\App\Http\Controllers\Admin\InventarioController::class,'index'])->name('inventario.index');
         Route::get('/clientes', [\App\Http\Controllers\Admin\ClienteController::class, 'index'])->name('clientes.index');
         Route::get('/pedidos', [\App\Http\Controllers\Admin\PedidoController::class, 'index'])->name('pedidos.index');
         Route::get('/pedidos/{pedido}', [\App\Http\Controllers\Admin\PedidoController::class, 'show'])->name('pedidos.show');

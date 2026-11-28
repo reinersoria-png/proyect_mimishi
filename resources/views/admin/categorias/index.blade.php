@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Categorías')
 @section('content')
+<form method="GET" class="toolbar" style="flex-wrap:wrap"><input name="buscar" value="{{ request('buscar') }}" placeholder="Buscar categoría"><select name="estado" aria-label="Estado"><option value="">Todos los estados</option><option value="1" @selected(request('estado')==='1')>Activos</option><option value="0" @selected(request('estado')==='0')>Inactivos</option></select><button>Filtrar</button><a href="{{ route('admin.categorias.index') }}">Limpiar</a></form>
 
     <div class="topbar">
         <div>

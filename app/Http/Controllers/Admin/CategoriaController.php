@@ -7,13 +7,16 @@ use App\Models\Categoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CategoriaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categorias = Categoria::orderBy('nombre')
-            ->paginate(10);
+        $f=$request->validate(['buscar'=>'nullable|string|max:100','estado'=>'nullable|in:0,1']);
+        $categorias = Categoria::when(!empty($f['buscar']),fn($q)=>$q->where('nombre','like','%'.$f['buscar'].'%'))
+            ->when(isset($f['estado']),fn($q)=>$q->where('estado',$f['estado']))->orderBy('nombre')->paginate(10)->withQueryString();
 
         return view('admin.categorias.index', compact('categorias'));
     }
@@ -27,7 +30,7 @@ class CategoriaController extends Controller
     {
         $datos = $request->validate([
             'nombre' => 'required|string|max:100|unique:categorias,nombre',
-            'descripcion' => 'nullable|string',
+            'descripcion' => 'nullable|string|max:10000',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'estado' => 'required|boolean',
         ]);
@@ -39,7 +42,13 @@ class CategoriaController extends Controller
                 ->store('categorias', 'public');
         }
 
-        Categoria::create($datos);
+        try {
+            Categoria::create($datos);
+        } catch (\Throwable $e) {
+            if ($request->hasFile('imagen') && !empty($datos['imagen'])) Storage::disk('public')->delete($datos['imagen']);
+            if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException) throw ValidationException::withMessages(['nombre'=>'La categoría o su identificador ya existe.']);
+            throw $e;
+        }
 
         return redirect()
             ->route('admin.categorias.index')
@@ -55,33 +64,34 @@ class CategoriaController extends Controller
     {
         $datos = $request->validate([
             'nombre' => 'required|string|max:100|unique:categorias,nombre,' . $categoria->id,
-            'descripcion' => 'nullable|string',
+            'descripcion' => 'nullable|string|max:10000',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'estado' => 'required|boolean',
         ]);
 
-        if ($categoria->nombre !== $datos['nombre']) {
-            $datos['slug'] = $this->generarSlug(
-                $datos['nombre'],
-                $categoria->id
-            );
+        $ruta = $request->hasFile('imagen') ? $request->file('imagen')->store('categorias','public') : null;
+        try {
+            $imagenAnterior = DB::transaction(function () use ($categoria,$datos,$ruta) {
+                $actual = Categoria::whereKey($categoria->id)->lockForUpdate()->firstOrFail();
+                $origen = mb_strtolower(trim($actual->nombre));
+                $destino = mb_strtolower(trim($datos['nombre']));
+                $familias = array_keys(\App\Support\CatalogoConfig::opciones()['subcategoriasPorCategoria']);
+                $familias = array_merge($familias,['arena','arenas']);
+                if ($origen !== $destino && (in_array($origen,$familias,true) || in_array($destino,$familias,true))) {
+                    throw ValidationException::withMessages(['nombre'=>'Las familias principales del catálogo conservan su nombre para mantener sus subcategorías y filtros. Puedes crear otra categoría o editar su descripción.']);
+                }
+                $anterior = $actual->imagen;
+                if ($actual->nombre !== $datos['nombre']) $datos['slug'] = $this->generarSlug($datos['nombre'],$actual->id);
+                if ($ruta) $datos['imagen']=$ruta;
+                $actual->update($datos);
+                return $anterior;
+            },3);
+        } catch (\Throwable $e) {
+            if ($ruta) Storage::disk('public')->delete($ruta);
+            if ($e instanceof \Illuminate\Database\UniqueConstraintViolationException) throw ValidationException::withMessages(['nombre'=>'La categoría o su identificador ya existe.']);
+            throw $e;
         }
-
-        $imagenAnterior = $categoria->imagen;
-
-        if ($request->hasFile('imagen')) {
-            $datos['imagen'] = $request->file('imagen')
-                ->store('categorias', 'public');
-        }
-
-        $categoria->update($datos);
-
-        if (
-            $request->hasFile('imagen') &&
-            $imagenAnterior
-        ) {
-            Storage::disk('public')->delete($imagenAnterior);
-        }
+        if ($ruta && $imagenAnterior && str_starts_with($imagenAnterior,'categorias/')) Storage::disk('public')->delete($imagenAnterior);
 
         return redirect()
             ->route('admin.categorias.index')
@@ -92,8 +102,8 @@ class CategoriaController extends Controller
         string $nombre,
         ?int $exceptoId = null
     ): string {
-        $base = Str::slug($nombre);
-        $slug = $base ?: 'categoria';
+        $base = Str::slug($nombre) ?: 'categoria';
+        $slug = $base;
         $contador = 2;
 
         while (

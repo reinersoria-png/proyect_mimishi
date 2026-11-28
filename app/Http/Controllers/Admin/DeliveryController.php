@@ -68,6 +68,7 @@ class DeliveryController extends Controller
             if (!$nuevo) $this->error('No existe un siguiente estado para este envío.');
             if ($nuevo === 'en_camino' && !$envio->transportista_id) $this->error('Asigna el transporte antes de despachar.');
             if ($nuevo === 'en_camino' && !DB::table('reservas_entrega')->where('envio_id',$envio->id)->where('estado','reservada')->exists()) $this->error('El envío necesita un horario reservado.');
+            if ($nuevo === 'en_camino' && $envio->tipo_envio === 'propio' && (!$envio->fecha_programada || Carbon::parse($envio->fecha_programada,config('app.timezone'))->setTimezone('America/Lima')->toDateString() > now('America/Lima')->toDateString())) $this->error('El reparto propio solo puede comenzar en la fecha programada o después.');
             $textos = ['en_preparacion'=>'Estamos preparando tus productos.','listo_despacho'=>'Tu pedido está listo para salir.','en_camino'=>'Tu pedido salió a reparto.','entregado'=>'Tu pedido fue entregado.'];
             $this->cambiar($orden,$envio,$actor,$nuevo,$textos[$nuevo],$observacion,$ubicacion);
             if ($nuevo === 'entregado') {
@@ -144,15 +145,23 @@ class DeliveryController extends Controller
 
     public function crearHorario(Request $request)
     {
-        $d=$request->validate(['zona_entrega_id'=>'required|integer','fecha'=>'required|date_format:Y-m-d','hora_inicio'=>'required|date_format:H:i','hora_fin'=>'required|date_format:H:i|after:hora_inicio','capacidad_maxima'=>'required|integer|min:1|max:1000']);
-        if ($d['fecha'] < now('America/Lima')->toDateString() || Carbon::parse($d['fecha'].' '.$d['hora_inicio'],'America/Lima')->isPast()) $this->error('El horario debe estar en el futuro.');
-        DB::transaction(function() use($d){
+        $d=$request->validate(['zona_entrega_id'=>'required|integer|exists:zonas_entrega,id','fecha'=>'required|date_format:Y-m-d','fecha_fin'=>'nullable|date_format:Y-m-d|after_or_equal:fecha','hora_inicio'=>'required|date_format:H:i','hora_fin'=>'required|date_format:H:i|after:hora_inicio','capacidad_maxima'=>'required|integer|min:1|max:1000']);
+        $inicio=Carbon::parse($d['fecha'],'America/Lima');
+        $fin=Carbon::parse($d['fecha_fin']??$d['fecha'],'America/Lima');
+        if ($inicio->toDateString()<now('America/Lima')->toDateString() || Carbon::parse($d['fecha'].' '.$d['hora_inicio'],'America/Lima')->isPast()) $this->error('El primer horario debe estar en el futuro.');
+        if ($inicio->diffInDays($fin)>30) $this->error('Puedes crear hasta 31 días de horarios por operación.');
+        [$creados,$omitidos]=DB::transaction(function() use($d,$inicio,$fin){
             $zona=DB::table('zonas_entrega')->where('id',$d['zona_entrega_id'])->where('activo',true)->lockForUpdate()->first();
             if (!$zona) $this->error('La zona no está activa.');
-            if (DB::table('horarios_entrega')->where('zona_entrega_id',$zona->id)->where('fecha',$d['fecha'])->where('hora_inicio','<',$d['hora_fin'].':00')->where('hora_fin','>',$d['hora_inicio'].':00')->exists()) $this->error('Ya existe un horario que se cruza con ese rango.');
-            DB::table('horarios_entrega')->insert($d+['activo'=>true,'created_at'=>now(),'updated_at'=>now()]);
+            $creados=0;$omitidos=0;
+            for($dia=$inicio->copy();$dia->lte($fin);$dia->addDay()) {
+                $fecha=$dia->toDateString();
+                if (DB::table('horarios_entrega')->where('zona_entrega_id',$zona->id)->where('fecha',$fecha)->where('hora_inicio','<',$d['hora_fin'].':00')->where('hora_fin','>',$d['hora_inicio'].':00')->exists()) {$omitidos++;continue;}
+                DB::table('horarios_entrega')->insert(['zona_entrega_id'=>$zona->id,'fecha'=>$fecha,'hora_inicio'=>$d['hora_inicio'],'hora_fin'=>$d['hora_fin'],'capacidad_maxima'=>$d['capacidad_maxima'],'activo'=>true,'created_at'=>now(),'updated_at'=>now()]);$creados++;
+            }
+            return [$creados,$omitidos];
         },3);
-        return back()->with('success','Horario registrado.');
+        return back()->with('success',"Horarios creados: $creados. Omitidos por cruce: $omitidos.");
     }
 
     public function actualizarHorario(Request $request,int $horario)

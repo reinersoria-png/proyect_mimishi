@@ -18,7 +18,7 @@
                 <input type="hidden" name="_auth_panel" value="registro">
                 <label for="modal-registro-nombre">Nombre completo</label><input id="modal-registro-nombre" name="name" autocomplete="name" maxlength="255" required value="{{ old('name') }}">
                 <label for="modal-registro-email">Correo electrónico</label><input id="modal-registro-email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}">
-                <label for="modal-registro-tel">Teléfono</label><input id="modal-registro-tel" name="telefono" type="tel" autocomplete="tel" maxlength="20" required value="{{ old('telefono') }}">
+                <label for="modal-registro-tel">Teléfono</label><input id="modal-registro-tel" name="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="9" pattern="9[0-9]{8}" title="9 dígitos empezando por 9" required value="{{ old('telefono') }}">
                 <label for="modal-registro-password">Contraseña (mínimo 8 caracteres)</label><input id="modal-registro-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
                 <label for="modal-registro-confirm">Confirmar contraseña</label><input id="modal-registro-confirm" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required>
                 <button class="auth-submit" type="submit">Crear mi cuenta</button>

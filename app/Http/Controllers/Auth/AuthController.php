@@ -18,8 +18,8 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'telefono' => ['required', 'string', 'max:20'],
-        ]);
+            'telefono' => ['required', 'string', 'regex:/^9[0-9]{8}$/'],
+        ], ['telefono.regex' => 'Ingresa un celular de 9 dígitos que empiece por 9.']);
 
         $cliente = Role::where('nombre', 'Cliente')->where('estado', true)->firstOrFail();
 

@@ -80,7 +80,7 @@
             <input type="email" id="email" name="email" value="{{ old('email') }}" required>
 
             <label for="telefono">Teléfono *</label>
-            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono') }}" maxlength="20" required>
+            <input type="tel" id="telefono" name="telefono" value="{{ old('telefono') }}" inputmode="numeric" maxlength="9" pattern="9[0-9]{8}" title="9 dígitos empezando por 9" required>
 
             <label for="password">Contraseña *</label>
             <input type="password" id="password" name="password"
