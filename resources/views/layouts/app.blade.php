@@ -1,463 +1,371 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Tienda') | MIMISHI</title>
-<link rel="stylesheet" href="{{ asset('css/tienda.css') }}">
-<style>
-    /* CABECERA SUPERIOR LIMPIA */
-    .shop-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        position: relative;
-        z-index: 90;
-    }
-    .shop-header nav {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    /* BARRA FLOTANTE IDÉNTICA AL HOME */
-    .floating-navbar {
-        position: fixed;
-        top: 18px;
-        left: 50%;
-        transform: translate(-50%, -140%);
-        opacity: 0;
-        pointer-events: none;
-        z-index: 1002;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 138, 0, 0.25);
-        box-shadow: 0 12px 32px rgba(60, 36, 23, 0.16);
-        border-radius: 50px;
-        padding: 10px 26px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    }
-    .floating-navbar.visible {
-        transform: translate(-50%, 0);
-        opacity: 1;
-        pointer-events: auto;
-    }
-    .floating-logo {
-        color: #ff8a00;
-        font-weight: 900;
-        font-size: 18px;
-        margin-right: 10px;
-        padding-right: 14px;
-        border-right: 2px solid #fff0df;
-        text-decoration: none;
-    }
-    .floating-navbar a.nav-item,
-    .floating-navbar button.nav-item {
-        background: transparent;
-        border: none;
-        font-family: inherit;
-        color: #3c2417;
-        padding: 8px 16px;
-        border-radius: 50px;
-        font-weight: 700;
-        font-size: 14px;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        transition: all 0.35s ease;
-    }
-    .floating-navbar a.nav-item:hover,
-    .floating-navbar button.nav-item:hover,
-    .floating-navbar button.nav-item.active {
-        background: #ff8a00;
-        color: #ffffff;
-    }
-    .nav-chevron {
-        font-size: 10px;
-        transition: transform 0.25s ease;
-    }
-    .floating-navbar button.nav-item.active .nav-chevron {
-        transform: rotate(180deg);
-    }
-
-    /* MEGA MENÚ DESPLEGABLE DE PRODUCTOS */
-    .mega-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(25, 18, 12, 0.52);
-        z-index: 1000;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease;
-    }
-    .mega-backdrop.open {
-        opacity: 1;
-        pointer-events: auto;
-    }
-    .mega-dropdown {
-        position: fixed;
-        top: 82px;
-        left: 50%;
-        transform: translate(-50%, -14px);
-        width: min(1240px, 95vw);
-        background: #ffffff;
-        border-radius: 20px;
-        box-shadow: 0 24px 60px rgba(34, 20, 10, 0.24);
-        border: 1px solid rgba(255, 138, 0, 0.2);
-        padding: 34px 40px;
-        z-index: 1001;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        text-align: left;
-    }
-    .mega-dropdown.open {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translate(-50%, 0);
-    }
-    .mega-grid {
-        display: grid;
-        grid-template-columns: 1.45fr 1fr 1.35fr;
-        gap: 34px;
-        align-items: start;
-    }
-    .mega-heading {
-        font-size: 15px;
-        font-weight: 800;
-        color: #3c2417;
-        margin: 0 0 16px;
-    }
-    .mega-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 13px;
-    }
-    .mega-list a {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #4f463f;
-        text-decoration: none;
-        transition: color 0.2s ease, transform 0.2s ease;
-    }
-    .mega-list a:hover {
-        color: #e26900;
-        transform: translateX(4px);
-    }
-    .paw-bullet {
-        color: #ff8a00;
-        font-size: 14px;
-        line-height: 1.35;
-        flex-shrink: 0;
-    }
-    .mega-search-input {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #ddd;
-        border-radius: 10px;
-        margin-bottom: 10px;
-        font-size: 14px;
-    }
-    .mega-btn-orange {
-        display: inline-block;
-        background: #ff8a00;
-        color: #ffffff;
-        border: none;
-        padding: 12px 22px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 14px;
-        cursor: pointer;
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
-    .mega-btn-orange:hover {
-        background: #e26900;
-    }
-    .mega-pill-all {
-        display: inline-block;
-        background: #fff0df;
-        color: #3c2417;
-        border-radius: 50px;
-        padding: 10px 18px;
-        margin-top: 10px;
-        font-weight: 700;
-        font-size: 14px;
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
-    .mega-pill-all:hover {
-        background: #ffc34d;
-    }
-    .mega-banners {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
-    .mega-promo-card {
-        border-radius: 14px;
-        padding: 20px 22px;
-        min-height: 118px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        text-decoration: none;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .mega-promo-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 22px rgba(60, 36, 23, 0.14);
-    }
-    .mega-promo-card.orange-card {
-        background: linear-gradient(120deg, #ff7b00 0%, #ffaa2b 100%);
-        color: #ffffff;
-    }
-    .mega-promo-card.cream-card {
-        background: linear-gradient(120deg, #ffe9cc 0%, #ffd299 100%);
-        color: #3c2417;
-    }
-    .mega-promo-card h5 {
-        font-size: 15px;
-        font-weight: 900;
-        line-height: 1.25;
-        margin: 0 0 8px;
-    }
-    .mega-promo-pill {
-        display: inline-block;
-        font-size: 10.5px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 4px 12px;
-        border-radius: 50px;
-        background: #3c2417;
-        color: #ffffff;
-    }
-    .mega-promo-emoji {
-        font-size: 46px;
-        line-height: 1;
-        flex-shrink: 0;
-    }
-
-    /* FOOTER E-COMMERCE MIMISHI */
-    .site-footer {
-        display: grid;
-        grid-template-columns: 1fr 380px;
-        background: #ff7b00;
-        color: #ffffff;
-        text-align: left;
-        margin-top: 40px;
-    }
-    .footer-main {
-        padding: 60px 4.5% 40px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 48px;
-    }
-    .footer-columns {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(150px, 1fr));
-        gap: 28px;
-    }
-    .footer-col h4 {
-        font-size: 16px;
-        font-weight: 800;
-        margin: 0 0 16px;
-        color: #ffffff;
-    }
-    .footer-col ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .footer-col a {
-        font-size: 14px;
-        color: rgba(255, 255, 255, 0.92);
-        text-decoration: none;
-        transition: opacity 0.25s ease, transform 0.25s ease;
-        display: inline-block;
-    }
-    .footer-col a:hover {
-        color: #ffffff;
-        opacity: 1;
-        transform: translateX(3px);
-        text-decoration: underline;
-    }
-    .footer-trust {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 28px;
-        padding-top: 10px;
-    }
-    .footer-trust-block h5 {
-        font-size: 15px;
-        font-weight: 800;
-        margin: 0 0 12px;
-        color: #ffffff;
-    }
-    .social-links {
-        display: flex;
-        gap: 12px;
-    }
-    .social-btn {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        background: #ffffff;
-        color: #1f1f1f;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .social-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
-    }
-    .payment-badges {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 6px;
-    }
-    .pay-badge {
-        background: #ffffff;
-        border-radius: 8px;
-        padding: 7px 12px;
-        font-size: 12px;
-        font-weight: 900;
-        letter-spacing: 0.3px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 36px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-    .pay-yape { color: #742284; }
-    .pay-card { color: #1a1f71; }
-    .reclamaciones-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        border: 1.5px solid rgba(255, 255, 255, 0.78);
-        border-radius: 10px;
-        padding: 12px 20px;
-        color: #ffffff;
-        font-size: 13.5px;
-        font-weight: 700;
-        line-height: 1.25;
-        text-decoration: none;
-        transition: background 0.25s ease, transform 0.25s ease;
-        margin-top: 8px;
-    }
-    .reclamaciones-btn:hover {
-        background: rgba(255, 255, 255, 0.14);
-        transform: translateY(-2px);
-    }
-    .footer-copyright {
-        font-size: 13px;
-        color: rgba(255, 255, 255, 0.9);
-        padding-top: 8px;
-        margin: 0;
-    }
-    .footer-newsletter {
-        position: relative;
-        background: #ff9429;
-        padding: 60px 36px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        overflow: hidden;
-    }
-    .footer-newsletter::before {
-        content: '';
-        position: absolute;
-        width: 340px;
-        height: 340px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.08);
-        bottom: -70px;
-        right: -60px;
-        pointer-events: none;
-    }
-    .newsletter-content {
-        position: relative;
-        z-index: 1;
-    }
-    .newsletter-content h3 {
-        font-size: 26px;
-        font-weight: 800;
-        margin: 0 0 10px;
-        line-height: 1.2;
-        color: #ffffff;
-    }
-    .newsletter-content p {
-        font-size: 14px;
-        line-height: 1.45;
-        margin: 0 0 22px;
-        color: rgba(255, 255, 255, 0.95);
-    }
-    .newsletter-btn {
-        display: inline-block;
-        background: #ffffff;
-        color: #ff7b00;
-        border: none;
-        border-radius: 8px;
-        padding: 11px 24px;
-        font-size: 14px;
-        font-weight: 800;
-        text-decoration: none;
-        cursor: pointer;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .newsletter-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
-    }
-
-    @media (max-width: 1060px) {
-        .site-footer { grid-template-columns: 1fr; }
-        .footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 650px) {
-        .floating-navbar {
-            width: 94%;
-            padding: 8px 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-            border-radius: 20px;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'Tienda') | MIMISHI</title>
+    <link rel="stylesheet" href="{{ asset('css/tienda.css') }}">
+    <style>
+        /* MEGA MENÚ DESPLEGABLE DE PRODUCTOS */
+        .mega-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 18, 12, 0.52);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
         }
-        .floating-logo { display: none; }
-        .floating-navbar a.nav-item,
-        .floating-navbar button.nav-item { padding: 6px 10px; font-size: 13px; }
-        .mega-dropdown { top: 76px; padding: 22px; max-height: 78vh; overflow-y: auto; }
-        .mega-grid { grid-template-columns: 1fr; gap: 22px; }
-        .footer-columns { grid-template-columns: 1fr; }
-    }
-</style>
-<link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
+        .mega-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .mega-dropdown {
+            position: fixed;
+            top: 82px;
+            left: 50%;
+            transform: translate(-50%, -14px);
+            width: min(1240px, 95vw);
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(34, 20, 10, 0.24);
+            border: 1px solid rgba(255, 138, 0, 0.2);
+            padding: 34px 40px;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            text-align: left;
+        }
+        .mega-dropdown.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+        .mega-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr 1.35fr;
+            gap: 34px;
+            align-items: start;
+        }
+        .mega-heading {
+            font-size: 15px;
+            font-weight: 800;
+            color: #3c2417;
+            margin: 0 0 16px;
+        }
+        .mega-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+        .mega-list a {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #4f463f;
+            text-decoration: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .mega-list a:hover {
+            color: #e26900;
+            transform: translateX(4px);
+        }
+        .paw-bullet {
+            color: #ff8a00;
+            font-size: 14px;
+            line-height: 1.35;
+            flex-shrink: 0;
+        }
+        .mega-search-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .mega-btn-orange {
+            display: inline-block;
+            background: #ff8a00;
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .mega-btn-orange:hover {
+            background: #e26900;
+        }
+        .mega-pill-all {
+            display: inline-block;
+            background: #fff0df;
+            color: #3c2417;
+            border-radius: 50px;
+            padding: 10px 18px;
+            margin-top: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .mega-pill-all:hover {
+            background: #ffc34d;
+        }
+        .mega-banners {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .mega-promo-card {
+            border-radius: 14px;
+            padding: 20px 22px;
+            min-height: 118px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-decoration: none;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .mega-promo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(60, 36, 23, 0.14);
+        }
+        .mega-promo-card.orange-card {
+            background: linear-gradient(120deg, #ff7b00 0%, #ffaa2b 100%);
+            color: #ffffff;
+        }
+        .mega-promo-card.cream-card {
+            background: linear-gradient(120deg, #ffe9cc 0%, #ffd299 100%);
+            color: #3c2417;
+        }
+        .mega-promo-card h5 {
+            font-size: 15px;
+            font-weight: 900;
+            line-height: 1.25;
+            margin: 0 0 8px;
+        }
+        .mega-promo-pill {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: #3c2417;
+            color: #ffffff;
+        }
+        .mega-promo-emoji {
+            font-size: 46px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        /* FOOTER E-COMMERCE MIMISHI */
+        .site-footer {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            background: #ff7b00;
+            color: #ffffff;
+            text-align: left;
+            margin-top: 40px;
+        }
+        .footer-main {
+            padding: 60px 4.5% 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 48px;
+        }
+        .footer-columns {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 28px;
+        }
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 16px;
+            color: #ffffff;
+        }
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .footer-col a {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.92);
+            text-decoration: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            display: inline-block;
+        }
+        .footer-col a:hover {
+            color: #ffffff;
+            opacity: 1;
+            transform: translateX(3px);
+            text-decoration: underline;
+        }
+        .footer-trust {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 28px;
+            padding-top: 10px;
+        }
+        .footer-trust-block h5 {
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0 0 12px;
+            color: #ffffff;
+        }
+        .social-links {
+            display: flex;
+            gap: 12px;
+        }
+        .social-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #1f1f1f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+        }
+        .payment-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .pay-badge {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .pay-yape { color: #742284; }
+        .pay-card { color: #1a1f71; }
+        .reclamaciones-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            text-decoration: none;
+            transition: background 0.25s ease, transform 0.25s ease;
+            margin-top: 8px;
+        }
+        .reclamaciones-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+        .footer-copyright {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.9);
+            padding-top: 8px;
+            margin: 0;
+        }
+        .footer-newsletter {
+            position: relative;
+            background: #ff9429;
+            padding: 60px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .footer-newsletter::before {
+            content: '';
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            bottom: -70px;
+            right: -60px;
+            pointer-events: none;
+        }
+        .newsletter-content {
+            position: relative;
+            z-index: 1;
+        }
+        .newsletter-content h3 {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 10px;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+        .newsletter-content p {
+            font-size: 14px;
+            line-height: 1.45;
+            margin: 0 0 22px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        .newsletter-btn {
+            display: inline-block;
+            background: #ffffff;
+            color: #ff7b00;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 24px;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .newsletter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+        }
+
+        @media (max-width: 1060px) {
+            .site-footer { grid-template-columns: 1fr; }
+            .footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 650px) {
+            .mega-dropdown { top: 76px; padding: 22px; max-height: 78vh; overflow-y: auto; }
+            .mega-grid { grid-template-columns: 1fr; gap: 22px; }
+            .footer-columns { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
 </head>
 <body>
 @php
@@ -520,8 +428,16 @@
 </div>
 
 <main class="shop-main">
-    @if(session('success'))<div class="notice success" role="status">{{ session('success') }}</div>@endif
-    @if($errors->any())<div class="notice error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+    @if(session('success'))
+        <div class="notice success" role="status">{{ session('success') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="notice error" role="alert">
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
     @yield('content')
 </main>
 
@@ -544,7 +460,7 @@
                 <ul>
                     <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#datos' : route('admin.dashboard')) : route('login.form') }}">Mis datos</a></li>
                     @if(!auth()->check() || auth()->user()->hasRole('Cliente'))
-                    <li><a href="{{ auth()->check() ? route('pedidos.index') : route('login.form') }}">Mis pedidos</a></li>
+                        <li><a href="{{ auth()->check() ? route('pedidos.index') : route('login.form') }}">Mis pedidos</a></li>
                     @endif
                     <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#direccion' : route('admin.dashboard')) : route('login.form') }}">Mis direcciones</a></li>
                     <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#contrasena' : route('admin.dashboard')) : route('login.form') }}">Cambiar contraseña</a></li>
@@ -592,8 +508,8 @@
                 <h5>Métodos de pago</h5>
                 <small>Entorno de pruebas</small>
                 <div class="payment-badges">
-                    <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape" ></span>
-                    <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas" > VISA / MC</span>
+                    <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape"></span>
+                    <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas"> VISA / MC</span>
                 </div>
             </div>
 
@@ -620,7 +536,7 @@
     </div>
 </footer>
 
-
 @include('partials.auth-modal')
 <script src="{{ asset('js/tienda-unificada.js') }}" defer></script>
-</body></html>
+</body>
+</html>

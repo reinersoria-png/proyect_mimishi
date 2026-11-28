@@ -4,12 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const mega = document.getElementById('productosMegaMenu');
     const backdrop = document.getElementById('megaBackdrop');
     const account = document.getElementById('mimishiAccount');
+
     function positionMega() {
         if (!nav || !mega) return;
         const top = Math.max(0, nav.getBoundingClientRect().bottom) + 9;
         mega.style.top = `${top}px`;
         mega.style.maxHeight = `calc(100dvh - ${top + 14}px)`;
     }
+
     function toggleMega(open) {
         if (!mega || !prodBtn || !backdrop) return;
         const isOpen = typeof open === 'boolean' ? open : !mega.classList.contains('open');
@@ -22,15 +24,53 @@ document.addEventListener('DOMContentLoaded', () => {
         mega.setAttribute('aria-hidden', String(!isOpen));
         mega.inert = !isOpen;
     }
+
     toggleMega(false);
     prodBtn?.addEventListener('click', () => toggleMega());
     backdrop?.addEventListener('click', () => toggleMega(false));
     mega?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => toggleMega(false)));
     account?.addEventListener('toggle', () => { if (account.open) toggleMega(false); });
     document.addEventListener('click', event => { if (account?.open && !account.contains(event.target)) account.open = false; });
-    function onScroll() { nav?.classList.toggle('is-scrolled', window.scrollY > 30); positionMega(); }
-    window.addEventListener('scroll', onScroll, {passive:true});
-    window.addEventListener('resize', onScroll); onScroll();
+
+    let lastScrollY = window.scrollY || 0;
+    let scrollTicking = false;
+
+    function onScroll() {
+        const currentY = Math.max(0, window.scrollY || 0);
+        const delta = currentY - lastScrollY;
+        const menuOpen = (mega && mega.classList.contains('open')) || (account && account.open);
+
+        if (nav) {
+            nav.classList.toggle('is-scrolled', currentY > 30);
+
+            if (currentY <= 45) {
+                nav.classList.remove('nav-hidden', 'nav-floating-show');
+            } else if (menuOpen) {
+                nav.classList.remove('nav-hidden');
+                nav.classList.add('nav-floating-show');
+            } else if (delta > 6 && currentY > 95) {
+                nav.classList.add('nav-hidden');
+                nav.classList.remove('nav-floating-show');
+            } else if (delta < -6) {
+                nav.classList.remove('nav-hidden');
+                nav.classList.add('nav-floating-show');
+            }
+        }
+
+        positionMega();
+        lastScrollY = currentY;
+        scrollTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            window.requestAnimationFrame(onScroll);
+            scrollTicking = true;
+        }
+    }, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { toggleMega(false); if (account) account.open = false; } });
 
     const dialog = document.getElementById('mimishiAuth');
@@ -64,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => { document.body.classList.remove('auth-open'); lastFocus?.focus?.(); });
     dialog.querySelectorAll('[data-auth-switch]').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.authSwitch)));
-    // All existing login/register links open the same modal, even on product and footer pages.
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const anchor = event.target.closest('a[href]'); if (!anchor) return;
@@ -72,7 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const loginUrl = new URL(dialog.dataset.login, location.href);
         const regUrl = new URL(dialog.dataset.registro, location.href);
         const target = anchor.dataset.auth || (url.origin === location.origin && url.pathname === loginUrl.pathname ? 'login' : url.origin === location.origin && url.pathname === regUrl.pathname ? 'registro' : null);
-        if (target) { event.preventDefault(); requestedNext = anchor.dataset.authNext || null; open(target); }
+        if (target) {
+            event.preventDefault();
+            if (account) account.open = false;
+            requestedNext = anchor.dataset.authNext || null;
+            open(target);
+        }
     });
     forms.forEach(form => form.addEventListener('submit', async event => {
         if (!window.fetch) return;

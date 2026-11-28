@@ -40,59 +40,6 @@
         }
         .pill:hover { background: var(--yellow); }
 
-        /* CABECERA Y BARRA FLOTANTE */
-        .top-header {
-            background: var(--white); padding: 16px 4%;
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 20px; flex-wrap: wrap; position: relative; z-index: 90;
-            box-shadow: 0 2px 12px rgba(60, 36, 23, 0.05);
-        }
-        .logo {
-            display: inline-flex;
-            align-items: center;
-            color: var(--orange);
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-        }
-        .logo img {
-            height: 48px;
-            width: auto;
-            display: block;
-            object-fit: contain;
-        }
-        .navlinks { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; font-weight: 600; }
-        .navlinks a:hover { color: var(--orange); }
-
-        .floating-navbar {
-            position: fixed; top: 18px; left: 50%; transform: translate(-50%, -140%);
-            opacity: 0; pointer-events: none; z-index: 1002;
-            background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 138, 0, 0.25); box-shadow: 0 12px 32px rgba(60, 36, 23, 0.16);
-            border-radius: 50px; padding: 10px 26px; display: flex; align-items: center; gap: 8px;
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-        }
-        .floating-navbar.visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-        .floating-logo { color: var(--orange); font-weight: 900; font-size: 18px; margin-right: 10px; padding-right: 14px; border-right: 2px solid var(--cream-dark); }
-        .floating-navbar a.nav-item,
-        .floating-navbar button.nav-item {
-            background: transparent; border: none; font-family: inherit; color: var(--brown);
-            padding: 8px 16px; border-radius: 50px; font-weight: 700; font-size: 14px;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-            transition: var(--transition);
-        }
-        .floating-navbar a.nav-item:hover,
-        .floating-navbar button.nav-item:hover,
-        .floating-navbar button.nav-item.active { background: var(--orange); color: var(--white); }
-
-        .nav-chevron {
-            font-size: 10px;
-            transition: transform 0.25s ease;
-        }
-        .floating-navbar button.nav-item.active .nav-chevron {
-            transform: rotate(180deg);
-        }
-
         /* MEGA MENÚ DESPLEGABLE DE PRODUCTOS */
         .mega-backdrop {
             position: fixed;
@@ -110,7 +57,7 @@
 
         .mega-dropdown {
             position: fixed;
-            top: 82px;
+            top: 86px;
             left: 50%;
             transform: translate(-50%, -14px);
             width: min(1240px, 95vw);
@@ -233,31 +180,12 @@
             color: var(--white);
         }
 
-        .mega-promo-badge {
-            background: var(--orange);
-            color: var(--white);
-            font-weight: 900;
-            font-size: 13px;
-            line-height: 1.1;
-            text-align: center;
-            padding: 11px 10px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        }
-
         .mega-promo-emoji {
             font-size: 46px;
             line-height: 1;
             flex-shrink: 0;
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
         }
-
-        .carrito-link {
-            display: inline-flex; align-items: center; gap: 8px; background: var(--cream-dark);
-            padding: 10px 16px; border-radius: 12px; font-weight: 700; transition: var(--transition);
-        }
-        .carrito-link:hover { background: var(--orange); color: var(--white); }
 
         /* HERO SLIDER */
         .hero-slider { position: relative; overflow: hidden; width: 100%; }
@@ -608,7 +536,7 @@
             box-shadow: 0 6px 16px rgba(255, 138, 0, 0.28);
         }
 
-        /* NUEVO FOOTER E-COMMERCE MIMISHI */
+        /* FOOTER E-COMMERCE MIMISHI */
         .site-footer {
             display: grid;
             grid-template-columns: 1fr 380px;
@@ -718,9 +646,6 @@
         }
 
         .pay-yape { color: #742284; }
-        .pay-plin { color: #00b2a9; }
-        .pay-mp { color: #009ee3; }
-        .pay-izipay { color: #ff4240; }
         .pay-card { color: #1a1f71; }
 
         .reclamaciones-btn {
@@ -749,7 +674,6 @@
             padding-top: 8px;
         }
 
-        /* BLOQUE LATERAL DERECHO DE SUSCRIPCIÓN */
         .footer-newsletter {
             position: relative;
             background: #ff9429;
@@ -791,33 +715,8 @@
             color: rgba(255, 255, 255, 0.95);
         }
 
-        .newsletter-form {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 14px;
-        }
-
-        .newsletter-input {
-            width: 100%;
-            padding: 13px 16px;
-            border-radius: 8px;
-            border: none;
-            background: rgba(255, 255, 255, 0.28);
-            color: var(--white);
-            font-size: 14px;
-            outline: none;
-        }
-
-        .newsletter-input::placeholder {
-            color: rgba(255, 255, 255, 0.88);
-        }
-
-        .newsletter-input:focus {
-            background: rgba(255, 255, 255, 0.38);
-        }
-
         .newsletter-btn {
+            display: inline-block;
             background: var(--white);
             color: #ff7b00;
             border: none;
@@ -855,10 +754,6 @@
             .categories-grid, .blogs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 650px) {
-            .floating-navbar { width: 94%; padding: 8px 12px; justify-content: center; flex-wrap: wrap; border-radius: 20px; }
-            .floating-logo { display: none; }
-            .floating-navbar a.nav-item,
-            .floating-navbar button.nav-item { padding: 6px 10px; font-size: 13px; }
             .cf-card { width: 255px; height: 380px; }
             .coverflow-stage { height: 400px; }
             .mega-dropdown { top: 76px; padding: 22px; max-height: 78vh; overflow-y: auto; }
@@ -868,16 +763,15 @@
         @media (max-width: 540px) {
             .categories-grid, .blogs-grid, .footer-columns { grid-template-columns: 1fr; }
             .blog-card { height: 440px; }
-            .top-header, .navlinks { justify-content: center; }
             .slide.slide-banner { height: 260px; }
             .slider-arrow { width: 38px; height: 38px; font-size: 16px; }
             .brand-card { width: 115px; height: 88px; padding: 12px; }
         }
     </style>
-<link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/mimishi-tienda-unificada.css') }}">
 </head>
 
-<body>
+<body class="page-home">
     <!-- CABECERA -->
     @include('partials.tienda-nav')
 
@@ -885,7 +779,6 @@
     <div class="mega-backdrop" id="megaBackdrop"></div>
     <div class="mega-dropdown" id="productosMegaMenu" role="region" aria-label="Catálogo por categoría">
         <div class="mega-grid">
-            <!-- Columna 1: Por categoría (6 categorías actuales de MIMISHI) -->
             <div>
                 <h4 class="mega-heading">Por categoría</h4>
                 <div class="mega-cat-cols">
@@ -904,8 +797,6 @@
                 </form>
                 <a class="pill" href="{{ route('productos.index') }}">Ver todos los productos</a>
             </div>
-
-            <!-- Columna 3: Banners promocionales -->
             <div class="mega-banners">
                 <a href="#productos" class="mega-promo-card orange-card">
                     <div class="mega-promo-text">
@@ -928,7 +819,17 @@
     <!-- HERO SLIDER -->
     <div class="hero-slider" id="heroSlider">
         <div class="slides-track" id="slidesTrack">
-            <div class="slide slide-banner mimishi-photo-slide"><div class="slide-content"><strong>TODO PARA TU MICHI</strong><h2>Engríe a tu compañero favorito.</h2><p>Alimentos, arena, juguetes y mucho más en un solo lugar.</p><a class="btn" href="{{ route('productos.index') }}">EXPLORAR TIENDA</a></div><div class="hero-art"><img class="mimishi-slide-photo" src="{{ asset('images/home/inicio.webp') }}" alt="Gato y artículos para su cuidado" fetchpriority="high"></div></div>
+            <div class="slide slide-banner mimishi-photo-slide">
+                <div class="slide-content">
+                    <strong>TODO PARA TU MICHI</strong>
+                    <h2>Engríe a tu compañero favorito.</h2>
+                    <p>Alimentos, arena, juguetes y mucho más en un solo lugar.</p>
+                    <a class="btn" href="{{ route('productos.index') }}">EXPLORAR TIENDA</a>
+                </div>
+                <div class="hero-art">
+                    <img class="mimishi-slide-photo" src="{{ asset('images/home/inicio.webp') }}" alt="Gato y artículos para su cuidado" fetchpriority="high">
+                </div>
+            </div>
             @foreach([
                 ['Diversión asegurada', 'Juguetes interactivos y rascadores', 'Mantén activo a tu felino y protege tus muebles con nuestros rascadores resistentes.', '#productos', 'VER JUGUETES', '🧶', 'NUEVO'],
                 ['Descanso premium', 'Camas suaves y cuevas acogedoras', 'El rincón perfecto para las 16 horas diarias de siesta que tu gato merece.', '#productos', 'EXPLORAR CAMAS', '🛌', 'DESCUBRE'],
@@ -994,11 +895,10 @@
         <h2 class="categories-title">DESCUBRIR POR CATEGORÍA</h2>
         <div class="categories-grid">
             @forelse($categorias as $categoria)
-                @php
-$emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Juguetes'=>'🧶','Camas'=>'🛏️','Accesorios'=>'🎀'][$categoria->nombre] ?? '🐾';
-@endphp
                 <a href="{{ route('productos.index', ['categoria'=>$categoria->id]) }}" class="category-card">
-                    <div class="category-media"><img src="{{ asset('images/categorias/'.(in_array(\Illuminate\Support\Str::slug($categoria->nombre), ['alimentos','arenas-sanitarias','higiene','juguetes','camas','accesorios']) ? \Illuminate\Support\Str::slug($categoria->nombre) : 'general').'.webp') }}" alt="" loading="lazy"></div>
+                    <div class="category-media">
+                        <img src="{{ asset('images/categorias/'.(in_array(\Illuminate\Support\Str::slug($categoria->nombre), ['alimentos','arenas-sanitarias','higiene','juguetes','camas','accesorios']) ? \Illuminate\Support\Str::slug($categoria->nombre) : 'general').'.webp') }}" alt="" loading="lazy">
+                    </div>
                     <span class="category-name">{{ $categoria->nombre }}</span>
                 </a>
             @empty
@@ -1060,7 +960,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
             @foreach($masComprados as $idx => $item)
                 <article class="cf-card" data-index="{{ $idx }}">
                     @if($item['imagen'])
-                    <img src="{{ asset('storage/' . $item['imagen']) }}" alt="{{ $item['producto'] }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <img src="{{ asset('storage/' . $item['imagen']) }}" alt="{{ $item['producto'] }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     @endif
                     <div class="cf-card-fallback" style="display:{{ $item['imagen'] ? 'none' : 'flex' }};">
                         <img class="mimishi-fallback-img" src="{{ asset('images/ilustraciones/producto.webp') }}" alt="Imagen de referencia no disponible" loading="lazy">
@@ -1099,9 +999,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
     <!-- FOOTER E-COMMERCE MIMISHI -->
     <footer class="site-footer">
         <div class="footer-main">
-            <!-- 1. Columnas principales -->
             <div class="footer-columns">
-                <!-- Columna 1: MIMISHI / Nosotros -->
                 <div class="footer-col">
                     <h4>MIMISHI</h4>
                     <ul>
@@ -1112,20 +1010,18 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                     </ul>
                 </div>
 
-                <!-- Columna 2: Mi cuenta -->
                 <div class="footer-col">
                     <h4>Mi cuenta</h4>
                     <ul>
                         <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#datos' : route('admin.dashboard')) : route('login.form') }}">Mis datos</a></li>
                         @if(!auth()->check() || auth()->user()->hasRole('Cliente'))
-                        <li><a href="{{ auth()->check() ? route('pedidos.index') : route('login.form') }}">Mis pedidos</a></li>
+                            <li><a href="{{ auth()->check() ? route('pedidos.index') : route('login.form') }}">Mis pedidos</a></li>
                         @endif
                         <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#direccion' : route('admin.dashboard')) : route('login.form') }}">Mis direcciones</a></li>
                         <li><a href="{{ auth()->check() ? (auth()->user()->hasRole('Cliente') ? route('perfil.edit').'#contrasena' : route('admin.dashboard')) : route('login.form') }}">Cambiar contraseña</a></li>
                     </ul>
                 </div>
 
-                <!-- Columna 3: Categorías -->
                 <div class="footer-col">
                     <h4>Categorías</h4>
                     <ul>
@@ -1135,7 +1031,6 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                     </ul>
                 </div>
 
-                <!-- Columna 4: Legales -->
                 <div class="footer-col">
                     <h4>Legales</h4>
                     <ul>
@@ -1148,7 +1043,6 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                 </div>
             </div>
 
-            <!-- 3. Parte inferior: Confianza y contacto -->
             <div class="footer-trust">
                 <div class="footer-trust-block">
                     <h5>Síguenos</h5>
@@ -1166,13 +1060,11 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                 </div>
 
                 <div class="footer-trust-block">
-                    <h5>Métodos de pago</h5><small>Entorno de pruebas</small>
+                    <h5>Métodos de pago</h5>
+                    <small>Entorno de pruebas</small>
                     <div class="payment-badges">
-                        <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape" ></span>
-                        
-                        
-                        
-                        <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas" > VISA / MC</span>
+                        <span class="pay-badge pay-yape"><img class="pay-mini" src="{{ asset('images/pagos/yape-icon.svg') }}" alt="Yape"></span>
+                        <span class="pay-badge pay-card"><img class="pay-mini" src="{{ asset('images/pagos/tarjeta-icon.svg') }}" alt="Tarjetas"> VISA / MC</span>
                     </div>
                 </div>
 
@@ -1187,11 +1079,9 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
                 </div>
             </div>
 
-            <!-- Copyright -->
             <p class="footer-copyright">© 2026 MIMISHI. Todos los derechos reservados.</p>
         </div>
 
-        <!-- 2. Bloque lateral derecho: Suscripción / Newsletter -->
         <div class="footer-newsletter">
             <div class="newsletter-content">
                 <h3>¡Únete al club michi!</h3>
@@ -1274,7 +1164,7 @@ $emoji = ['Alimentos'=>'🥫','Arenas sanitarias'=>'📦','Higiene'=>'🧼','Jug
             renderCoverflow();
         });
     </script>
-@include('partials.auth-modal')
-<script src="{{ asset('js/tienda-unificada.js') }}" defer></script>
+    @include('partials.auth-modal')
+    <script src="{{ asset('js/tienda-unificada.js') }}" defer></script>
 </body>
 </html>
