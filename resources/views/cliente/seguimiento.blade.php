@@ -16,6 +16,12 @@
     <div><span class="track-chip">{{ $titulos[$envio->estado] ?? $envio->estado }}</span><h2>{{ $mensaje[0] }}</h2><p>{{ $mensaje[1] }}</p></div>
     <div class="track-art" aria-hidden="true">@if($envio->estado === 'entregado')<img class="track-photo" src="{{ asset('images/delivery/entregado.webp') }}" alt="" >@else<svg viewBox="0 0 180 100" fill="none"><rect x="13" y="19" width="94" height="56" rx="8" fill="#ffbd69" stroke="#fff0d4" stroke-width="3"/><path d="M107 38h32l25 26v11h-57z" fill="#ff8a00" stroke="#fff0d4" stroke-width="3"/><path d="M116 43h19l17 18h-36z" fill="#fff0d4"/><circle cx="43" cy="78" r="13" fill="#3c2417" stroke="#fff0d4" stroke-width="3"/><circle cx="135" cy="78" r="13" fill="#3c2417" stroke="#fff0d4" stroke-width="3"/><path d="M45 48c0-9 7-13 14-8 7-5 14-1 14 8 0 7-9 12-14 15-5-3-14-8-14-15z" fill="#fff7f0"/></svg>@endif</div>
 </section>
+@if($reserva && !in_array($envio->estado,['entregado','cancelado','en_camino']))
+    @php
+        $diasRestantes = (int) now('America/Lima')->startOfDay()->diffInDays(\Illuminate\Support\Carbon::parse($reserva->fecha,'America/Lima')->startOfDay(), false);
+    @endphp
+    <section class="panel"><h2>Entrega programada</h2><p>@if($diasRestantes > 0) Tu entrega está programada para dentro de {{ $diasRestantes }} {{ $diasRestantes === 1 ? 'día' : 'días' }}. @elseif($diasRestantes === 0) Tu entrega está programada para hoy. @else La fecha programada ya pasó. Consulta las actualizaciones del pedido. @endif</p><strong>{{ \Illuminate\Support\Carbon::parse($reserva->fecha)->format('d/m/Y') }} · {{ substr($reserva->hora_inicio,0,5) }} a {{ substr($reserva->hora_fin,0,5) }}</strong></section>
+@endif
 <section class="panel track-progress"><h2>El viaje de tu pedido</h2><ol class="track-steps" aria-label="Progreso del envío">@foreach($etapas as $key=>[$label,$icon])<li class="{{ $loop->index < $paso || ($envio->estado==='entregado' && $loop->index===$paso) ? 'done' : ($loop->index===$paso ? 'current' : '') }}" @if($loop->index===$paso) aria-current="step" @endif><span class="track-dot">{{ $loop->index < $paso ? '✓' : $icon }}</span><strong>{{ $label }}</strong><small>{{ $loop->index < $paso || $envio->estado==='entregado' ? 'Completado' : ($loop->index===$paso ? 'Última etapa alcanzada' : 'Pendiente') }}</small></li>@endforeach</ol>
 @if(in_array($envio->estado,['cliente_ausente','reprogramado','cancelado']))<p class="track-warning">{{ $mensaje[1] }}</p>@endif
 </section>

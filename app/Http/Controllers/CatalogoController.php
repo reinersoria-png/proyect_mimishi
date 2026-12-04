@@ -118,57 +118,49 @@ class CatalogoController extends Controller
             }
         }
 
-        // 3. Filtro por todos los atributos específicos seleccionados en el panel lateral
-        $atributosUnicos = [
-            $request->input('alimento_edad'),
-            $request->input('tipo_comedero'),
-            $request->input('rascador_material'),
-            $request->input('ropa_sexo'),
-            $request->input('ropa_talla'),
-            $request->input('treats_sabor'),
+        // Los valores permitidos provienen del CRUD de filtros.
+        $sub = mb_strtolower(trim($filtros['subcategoria'] ?? ''));
+        $campos = [
+            'alimento_edad'=>['Por edad',['alimento seco','snacks']],
+            'tipo_comedero'=>['Tipo de comedero',['comederos']],
+            'rascador_material'=>['Material',['rascadores']],
+            'ropa_sexo'=>['Por sexo',['ropa para gatos']], 'ropa_talla'=>['Por talla',['ropa para gatos']],
+            'treats_sabor'=>['Por sabor',['treats para gatos']],
+            'snacks_sabores'=>['Sabor',['snacks']], 'snacks_texturas'=>['Textura',['snacks']],
+            'leches_tipos'=>['Tipo de producto',['leches y fórmulas']], 'leches_etapas'=>['Etapas de uso',['leches y fórmulas']], 'leches_presentaciones'=>['Presentación',['leches y fórmulas']],
+            'arena_aglom_aromas'=>['Aroma',['arena aglomerante']], 'arena_aglom_pesos'=>['Peso',['arena aglomerante']], 'arena_aglom_granos'=>['Tipo de grano',['arena aglomerante']],
+            'arena_silice_aromas'=>['Aroma',['arena de sílice']], 'arena_silice_presentaciones'=>['Presentación',['arena de sílice']],
+            'arena_bio_materiales'=>['Material base',['arena biodegradable']], 'arena_bio_aromas'=>['Aroma',['arena biodegradable']],
+            'areneros_tipos'=>['Tipo de producto',['areneros y palas']], 'areneros_tamanos'=>['Tamaño',['areneros y palas']],
+            'camas_cueva_materiales'=>['Material',['camas cueva']], 'camas_cueva_formas'=>['Forma',['camas cueva']], 'camas_cueva_colores'=>['Color',['camas cueva']],
+            'camas_acolchadas_estilos'=>['Estilo',['camas acolchadas']], 'camas_acolchadas_tamanos'=>['Tamaño',['camas acolchadas']], 'camas_acolchadas_colores'=>['Color',['camas acolchadas']],
+            'hamacas_sujecion'=>['Tipo de sujeción',['hamacas de ventana']], 'hamacas_diseno'=>['Diseño',['hamacas de ventana']], 'hamacas_peso'=>['Soporte de peso',['hamacas de ventana']],
+            'mantas_tipos'=>['Tipo',['mantas']], 'mantas_tamanos'=>['Tamaño',['mantas']], 'mantas_colores'=>['Color',['mantas']],
+            'cepillos_tipos'=>['Tipo',['cepillos y peines']], 'cepillos_pelo'=>['Tipo de pelo',['cepillos y peines']],
+            'shampoo_tipos'=>['Tipo de producto',['shampoo y limpieza']], 'shampoo_beneficios'=>['Beneficio',['shampoo y limpieza']],
+            'cortaunas_tipos'=>['Tipo',['cortaúñas']], 'dental_formatos'=>['Formato',['cuidado dental']], 'dental_sabores'=>['Sabor',['cuidado dental']],
+            'canas_tipos'=>['Tipo',['cañas y plumas']], 'canas_caracteristicas'=>['Características',['cañas y plumas']],
+            'pelotas_tipos'=>['Tipo',['pelotas interactivas']], 'pelotas_caracteristicas'=>['Características',['pelotas interactivas']],
+            'ratones_tipos'=>['Tipo',['ratones y peluches']], 'ratones_caracteristicas'=>['Características',['ratones y peluches']],
+            'tuneles_diseno'=>['Diseño',['túneles']], 'tuneles_material'=>['Material',['túneles']],
+            'rascador_colores'=>['Color',['rascadores']], 'rascador_tipos'=>['Por tipo',['rascadores']], 'ropa_tipos'=>['Por tipo',['ropa para gatos']],
         ];
-
-        $atributosMultiples = [
-            'snacks_sabores', 'snacks_texturas',
-            'leches_tipos', 'leches_etapas', 'leches_presentaciones',
-            'arena_aglom_aromas', 'arena_aglom_pesos', 'arena_aglom_granos',
-            'arena_silice_aromas', 'arena_silice_presentaciones',
-            'arena_bio_materiales', 'arena_bio_aromas',
-            'areneros_tipos', 'areneros_tamanos',
-            'camas_cueva_materiales', 'camas_cueva_formas', 'camas_cueva_colores',
-            'camas_acolchadas_estilos', 'camas_acolchadas_tamanos', 'camas_acolchadas_colores',
-            'hamacas_sujecion', 'hamacas_diseno', 'hamacas_peso',
-            'mantas_tipos', 'mantas_tamanos', 'mantas_colores',
-            'cepillos_tipos', 'cepillos_pelo',
-            'shampoo_tipos', 'shampoo_beneficios',
-            'cortaunas_tipos',
-            'dental_formatos', 'dental_sabores',
-            'canas_tipos', 'canas_caracteristicas',
-            'pelotas_tipos', 'pelotas_caracteristicas',
-            'ratones_tipos', 'ratones_caracteristicas',
-            'tuneles_diseno', 'tuneles_material',
-            'rascador_colores', 'rascador_tipos',
-            'ropa_tipos',
-        ];
-
-        $valoresFiltroActivos = array_filter($atributosUnicos);
-        foreach ($atributosMultiples as $campo) {
-            if ($request->filled($campo)) {
-                foreach ((array) $request->input($campo) as $val) {
-                    if (!empty($val)) {
-                        $valoresFiltroActivos[] = $val;
-                    }
-                }
+        $valoresFiltroActivos = [];
+        $opciones = \App\Support\CatalogoConfig::opciones()['filtrosPorSubcategoria'];
+        foreach ($campos as $campo => [$grupo,$subcategorias]) {
+            if (!$request->filled($campo)) continue;
+            $permitidos = $opciones[$sub][$grupo] ?? [];
+            $seleccion = array_map('mb_strtolower', (array)$request->input($campo));
+            $valores = array_values(array_filter($permitidos, fn($valor) => in_array(mb_strtolower($valor),$seleccion,true)));
+            if (!in_array($sub,$subcategorias,true) || count($valores) !== count(array_unique($seleccion))) {
+                return redirect()->route('productos.index', $request->only('categoria','subcategoria'))->withErrors(['filtros'=>'Un filtro ya no está disponible. Selecciona nuevamente.']);
             }
-        }
-
-        // Cada filtro marcado debe coincidir dentro de p.filtros o p.descripcion/nombre
-        foreach ($valoresFiltroActivos as $valorFiltro) {
-            $likeVal = '%' . $valorFiltro . '%';
-            $consulta->where(function ($q) use ($likeVal) {
-                $q->where('p.filtros', 'like', $likeVal)
-                  ->orWhere('p.descripcion', 'like', $likeVal)
-                  ->orWhere('p.nombre', 'like', $likeVal);
+            if (!$valores) continue;
+            $valoresFiltroActivos = array_merge($valoresFiltroActivos,$valores);
+            // OR entre opciones del mismo grupo, AND entre grupos distintos.
+            $consulta->whereRaw('LOWER(p.subcategoria) = ?', [$sub]);
+            $consulta->where(function($q) use ($grupo,$valores) {
+                foreach ($valores as $valor) $q->orWhereJsonContains('p.filtros->'.$grupo,$valor);
             });
         }
 
@@ -211,7 +203,7 @@ class CatalogoController extends Controller
 
         $precioMaximo = (float) (DB::table('productos as p')->join('categorias as c','c.id','=','p.categoria_id')->where('p.estado',true)->where('c.estado',true)->max('p.precio') ?? 0);
         $limitePrecio = max(1, ceil($precioMaximo), ceil((float)($filtros['minimo'] ?? 0)), ceil((float)($filtros['maximo'] ?? 0)));
-        return view('productos.index', compact('productos', 'categorias', 'filtros', 'limitePrecio'));
+        return view('productos.index', compact('productos', 'categorias', 'filtros', 'limitePrecio', 'opciones'));
     }
 
     public function show(int $producto)

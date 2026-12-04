@@ -80,6 +80,7 @@ Route::middleware(['auth', 'role:Administrador', 'permission:productos.gestionar
         Route::post('/delivery/horarios', [\App\Http\Controllers\Admin\DeliveryController::class, 'crearHorario'])->name('delivery.horarios.store');
         Route::patch('/delivery/horarios/{horario}', [\App\Http\Controllers\Admin\DeliveryController::class, 'actualizarHorario'])->whereNumber('horario')->name('delivery.horarios.update');
         Route::post('/pedidos/{pedido}/delivery', [\App\Http\Controllers\Admin\DeliveryController::class, 'actualizar'])->whereNumber('pedido')->name('delivery.actualizar');
+        Route::resource('filtros', \App\Http\Controllers\Admin\FiltroController::class)->parameters(['filtros'=>'filtro'])->except(['show','destroy']);
         Route::resource('promociones', \App\Http\Controllers\Admin\PromocionController::class)->parameters(['promociones'=>'promocion'])->except(['show']);
         Route::get('/reclamos', [\App\Http\Controllers\Admin\ReclamoController::class,'index'])->name('reclamos.index');
         Route::patch('/reclamos/{reclamo}', [\App\Http\Controllers\Admin\ReclamoController::class,'update'])->whereNumber('reclamo')->name('reclamos.update');

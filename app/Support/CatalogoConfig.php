@@ -4,7 +4,7 @@ namespace App\Support;
 
 class CatalogoConfig
 {
-    public static function opciones(): array
+    public static function predeterminadas(): array
     {
         return [
             'prefijosSku' => [
@@ -170,10 +170,20 @@ class CatalogoConfig
         ];
     }
 
+    public static function opciones(): array
+    {
+        $config = self::predeterminadas();
+        $config['filtrosPorSubcategoria'] = [];
+        foreach (\App\Models\Filtro::where('activo', true)->orderBy('id')->get() as $filtro) {
+            $config['filtrosPorSubcategoria'][$filtro->subcategoria][$filtro->grupo][] = $filtro->valor;
+        }
+        return $config;
+    }
+
     public static function subcategorias(string $categoria): array
     {
         $nombre = mb_strtolower(trim($categoria));
-        return array_values(array_unique([... (self::opciones()['subcategoriasPorCategoria'][$nombre] ?? []), 'General']));
+        return array_values(array_unique([... (self::predeterminadas()['subcategoriasPorCategoria'][$nombre] ?? []), 'General']));
     }
 
     public static function arenaExclusiva(string $categoria, string $subcategoria): bool

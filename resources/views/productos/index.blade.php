@@ -20,173 +20,6 @@
         ? \App\Support\CatalogoConfig::subcategorias($categoriaActual->nombre)
         : [];
 
-    // Opciones de "Por edad" para Alimento seco y Snacks
-    $alimentosEdadesOpciones = [
-        'Adultos',
-        'Esterilizado',
-        'Gatitos',
-        'Senior',
-    ];
-
-    // Opciones exclusivas para Snacks (Sabor y Textura desplegables con flechita)
-    $snacksSaboresOpciones = [
-        'Pollo',
-        'Atún',
-        'Salmón',
-        'Pescados y mariscos',
-        'Carne',
-    ];
-
-    $snacksTexturasOpciones = [
-        'Cremosos',
-        'Crocantes',
-        'Blandos',
-        'Naturales deshidratados',
-    ];
-
-    // Opciones exclusivas para Leches y fórmulas
-    $lechesTiposProductoOpciones = [
-        'Sustituto lácteo',
-        'Leche deslactosada',
-        'Suplemento',
-        'Kits de lactancia',
-    ];
-
-    $lechesEtapasUsoOpciones = [
-        'Recién nacidos',
-        'Madres gestantes y lactantes',
-        'Gatitos',
-        'Adultos',
-    ];
-
-    $lechesPresentacionesOpciones = [
-        'En polvo',
-        'Líquida',
-        'Accesorios',
-    ];
-
-    // Opciones exclusivas para Arenas Sanitarias
-    $arenaAglomeranteAromasOpciones = [
-        'Sin aroma',
-        'Lavanda',
-        'Talco / Bebé',
-        'Limón / Cítrico',
-        'Café',
-    ];
-
-    $arenaAglomerantePesosOpciones = [
-        '4 kg - 5 kg',
-        '8 kg - 10 kg',
-        '15 kg - 20 kg',
-    ];
-
-    $arenaAglomeranteGranosOpciones = [
-        'Grano fino',
-        'Grano medio',
-        'Grano grueso / Bajo rastreo',
-    ];
-
-    $arenaSiliceAromasOpciones = [
-        'Sin aroma',
-        'Lavanda',
-        'Manzana',
-        'Bebé / Talco',
-    ];
-
-    $arenaSilicePresentacionesOpciones = [
-        '1.6 kg - 1.8 kg',
-        '3.6 kg - 4 kg',
-        '7.2 kg - 8 kg',
-    ];
-
-    $arenaBiodegradableMaterialesOpciones = [
-        'Tofu',
-        'Madera',
-        'Maíz',
-        'Guisante',
-    ];
-
-    $arenaBiodegradableAromasOpciones = [
-        'Natural / Sin aroma',
-        'Té verde',
-        'Melocotón',
-        'Lavanda',
-        'Carbón activado',
-    ];
-
-    $arenerosTiposProductoOpciones = [
-        'Abierto',
-        'Cerrado',
-        'Automático',
-        'Palas',
-        'Tapetes',
-        'Filtros',
-    ];
-
-    $arenerosTamanosOpciones = [
-        'Pequeño / Gatitos',
-        'Mediano / Estándar',
-        'Grande / XL',
-    ];
-
-    // Opciones exclusivas para Camas
-    $camasCuevaMaterialesOpciones = [
-        'Felpa suave',
-        'Fieltro',
-        'Algodón / Tela',
-        'Ratán / Mimbre',
-        'Espuma viscoelástica',
-    ];
-
-    $camasCuevaFormasOpciones = [
-        'Iglú',
-        'Casita',
-        'Saco',
-        'Convertible',
-    ];
-
-    $camasAcolchadasEstilosOpciones = [
-        'Dona antiestrés',
-        'Rectangular',
-        'Con bordes',
-        'Elevada',
-    ];
-
-    $camasAcolchadasTamanosOpciones = [
-        'Pequeño / S',
-        'Mediano / M',
-        'Grande / L',
-    ];
-
-    $hamacasSujecionOpciones = [
-        'Ventosas',
-        'Colgante',
-        'Pared',
-    ];
-
-    $hamacasDisenoOpciones = [
-        'Nivel simple',
-        'Doble nivel',
-    ];
-
-    $hamacasPesoOpciones = [
-        'Hasta 10 kg',
-        'Hasta 15 kg',
-        'Hasta 20 kg o más',
-    ];
-
-    $mantasTiposOpciones = [
-        'Polar',
-        'Térmica',
-        'Impermeable',
-    ];
-
-    $mantasTamanosOpciones = [
-        'Pequeño',
-        'Mediano',
-        'Grande',
-    ];
-
     $camasColoresOpciones = [
         ['nombre' => 'Beige', 'hex' => '#d6c684'],
         ['nombre' => 'Plomo', 'hex' => '#7a7a7a'],
@@ -199,111 +32,6 @@
         ['nombre' => 'Verde', 'hex' => '#7ed33b'],
     ];
 
-    // Opciones exclusivas para Higiene
-    $cepillosTiposOpciones = [
-        'Carda',
-        'Deslanador',
-        'Peine antipulgas',
-        'Guante',
-    ];
-
-    $cepillosPeloOpciones = [
-        'Pelo corto',
-        'Pelo largo',
-    ];
-
-    $shampooTiposOpciones = [
-        'Shampoo líquido',
-        'Baño en seco / espuma',
-        'Toallitas',
-        'Limpiador de oídos / ojos',
-        'Colonias',
-    ];
-
-    $shampooBeneficiosOpciones = [
-        'Piel sensible',
-        'Antipulgas',
-        'Gatitos',
-    ];
-
-    $cortaunasTiposOpciones = [
-        'Tijera',
-        'Alicate / guillotina',
-        'Lima eléctrica',
-        'Con tope de seguridad',
-    ];
-
-    $dentalFormatosOpciones = [
-        'Pasta dental',
-        'Cepillo / dedal',
-        'Aditivo para agua',
-        'Gel',
-        'Spray',
-    ];
-
-    $dentalSaboresOpciones = [
-        'Pollo',
-        'Menta / Fresco',
-        'Salmón / Pescado',
-        'Carne',
-        'Sin sabor',
-    ];
-
-    // Opciones exclusivas para Juguetes
-    $canasTiposOpciones = [
-        'Vara con plumas',
-        'Con peluche',
-        'Retráctil',
-        'Con ventosa',
-    ];
-
-    $canasCaracteristicasOpciones = [
-        'Con catnip',
-        'Con cascabel',
-        'Repuestos',
-    ];
-
-    $pelotasTiposOpciones = [
-        'Automática / eléctrica',
-        'Circuito de pistas',
-        'Dispensadora de premios',
-        'Simple',
-    ];
-
-    $pelotasCaracteristicasOpciones = [
-        'Con luz LED',
-        'Con sonido',
-        'Recargable USB',
-        'Con catnip',
-    ];
-
-    $ratonesTiposOpciones = [
-        'Ratón',
-        'Peluche abrazable',
-        'Con cuerda / movimiento',
-        'Dental',
-    ];
-
-    $ratonesCaracteristicasOpciones = [
-        'Con catnip',
-        'Con sonido',
-        'Matatabi',
-    ];
-
-    $tunelesDisenoOpciones = [
-        'Recto',
-        'En T o Y',
-        'Múltiples salidas',
-        'Con cama',
-    ];
-
-    $tunelesMaterialOpciones = [
-        'Poliéster crujiente',
-        'Felpa',
-        'Fieltro',
-    ];
-
-    // Marcas por subcategoría con espacio reservado para logos futuros
     $marcasPorSubcategoria = [
         'alimento seco' => [
             ['nombre' => 'Royal Canin', 'slug' => 'royal-canin', 'logo' => 'images/marcas/royal-canin.png', 'sigla' => 'RC'],
@@ -512,19 +240,8 @@
     ];
 
     // Opciones de "Filtrar por" exclusivas para Comederos
-    $tiposComederoOpciones = [
-        'Alto y regulares',
-        'Automáticos',
-        'Comederos dobles',
-        'De ABS',
-        'De acero',
-    ];
 
     // Opciones exclusivas para Rascadores (arriba de Precio)
-    $rascadorMaterialOpciones = [
-        'De cartón',
-        'De madera y sisal',
-    ];
 
     $rascadorColoresOpciones = [
         ['nombre' => 'Amarillo', 'hex' => '#e8e41e'],
@@ -538,24 +255,8 @@
         ['nombre' => 'Verde', 'hex' => '#7ed33b'],
     ];
 
-    $rascadorTiposOpciones = [
-        'Cama rascador',
-        'Circulares',
-        'Con casa',
-        'Con hamaca',
-        'Con juguete',
-        'Con poste de sisal',
-        'Horizontales',
-        'Para pared',
-        'SkyWalk',
-        'Verticales',
-    ];
 
     // Opciones exclusivas para Ropa para gatos (arriba de Precio)
-    $ropaSexosOpciones = [
-        'Hembra',
-        'Macho',
-    ];
 
     $ropaTiposOpciones = [
         ['label' => 'Accesorios', 'valor' => 'Accesorios', 'extra' => ''],
@@ -572,28 +273,8 @@
         ['label' => 'Vestidos', 'valor' => 'Vestidos', 'extra' => ''],
     ];
 
-    $ropaTallasOpciones = [
-        'Large',
-        'Medium',
-        'Small',
-        'XLarge',
-        'xs',
-        'XXLarge',
-    ];
 
     // Opciones exclusivas para Treats para gatos (arriba de Precio)
-    $treatsSaboresOpciones = [
-        'Conejo',
-        'Cordero',
-        'Jabalí',
-        'Langostinos',
-        'Pato',
-        'Pavo',
-        'Pescado',
-        'Pollo',
-        'Res',
-        'Venado',
-    ];
 
     $subcategoriaActiva = request('subcategoria', '');
 
@@ -607,6 +288,59 @@
     }
 
     $subLower = mb_strtolower($subcategoriaActiva);
+    $opcionesGestionadas = $opciones;
+    $alimentosEdadesOpciones = $opcionesGestionadas[$subLower]['Por edad'] ?? [];
+    $snacksSaboresOpciones = $opcionesGestionadas['snacks']['Sabor'] ?? [];
+    $snacksTexturasOpciones = $opcionesGestionadas['snacks']['Textura'] ?? [];
+    $lechesTiposProductoOpciones = $opcionesGestionadas['leches y fórmulas']['Tipo de producto'] ?? [];
+    $lechesEtapasUsoOpciones = $opcionesGestionadas['leches y fórmulas']['Etapas de uso'] ?? [];
+    $lechesPresentacionesOpciones = $opcionesGestionadas['leches y fórmulas']['Presentación'] ?? [];
+    $arenaAglomeranteAromasOpciones = $opcionesGestionadas['arena aglomerante']['Aroma'] ?? [];
+    $arenaAglomerantePesosOpciones = $opcionesGestionadas['arena aglomerante']['Peso'] ?? [];
+    $arenaAglomeranteGranosOpciones = $opcionesGestionadas['arena aglomerante']['Tipo de grano'] ?? [];
+    $arenaSiliceAromasOpciones = $opcionesGestionadas['arena de sílice']['Aroma'] ?? [];
+    $arenaSilicePresentacionesOpciones = $opcionesGestionadas['arena de sílice']['Presentación'] ?? [];
+    $arenaBiodegradableMaterialesOpciones = $opcionesGestionadas['arena biodegradable']['Material base'] ?? [];
+    $arenaBiodegradableAromasOpciones = $opcionesGestionadas['arena biodegradable']['Aroma'] ?? [];
+    $arenerosTiposProductoOpciones = $opcionesGestionadas['areneros y palas']['Tipo de producto'] ?? [];
+    $arenerosTamanosOpciones = $opcionesGestionadas['areneros y palas']['Tamaño'] ?? [];
+    $camasCuevaMaterialesOpciones = $opcionesGestionadas['camas cueva']['Material'] ?? [];
+    $camasCuevaFormasOpciones = $opcionesGestionadas['camas cueva']['Forma'] ?? [];
+    $camasAcolchadasEstilosOpciones = $opcionesGestionadas['camas acolchadas']['Estilo'] ?? [];
+    $camasAcolchadasTamanosOpciones = $opcionesGestionadas['camas acolchadas']['Tamaño'] ?? [];
+    $hamacasSujecionOpciones = $opcionesGestionadas['hamacas de ventana']['Tipo de sujeción'] ?? [];
+    $hamacasDisenoOpciones = $opcionesGestionadas['hamacas de ventana']['Diseño'] ?? [];
+    $hamacasPesoOpciones = $opcionesGestionadas['hamacas de ventana']['Soporte de peso'] ?? [];
+    $mantasTiposOpciones = $opcionesGestionadas['mantas']['Tipo'] ?? [];
+    $mantasTamanosOpciones = $opcionesGestionadas['mantas']['Tamaño'] ?? [];
+    $cepillosTiposOpciones = $opcionesGestionadas['cepillos y peines']['Tipo'] ?? [];
+    $cepillosPeloOpciones = $opcionesGestionadas['cepillos y peines']['Tipo de pelo'] ?? [];
+    $shampooTiposOpciones = $opcionesGestionadas['shampoo y limpieza']['Tipo de producto'] ?? [];
+    $shampooBeneficiosOpciones = $opcionesGestionadas['shampoo y limpieza']['Beneficio'] ?? [];
+    $cortaunasTiposOpciones = $opcionesGestionadas['cortaúñas']['Tipo'] ?? [];
+    $dentalFormatosOpciones = $opcionesGestionadas['cuidado dental']['Formato'] ?? [];
+    $dentalSaboresOpciones = $opcionesGestionadas['cuidado dental']['Sabor'] ?? [];
+    $canasTiposOpciones = $opcionesGestionadas['cañas y plumas']['Tipo'] ?? [];
+    $canasCaracteristicasOpciones = $opcionesGestionadas['cañas y plumas']['Características'] ?? [];
+    $pelotasTiposOpciones = $opcionesGestionadas['pelotas interactivas']['Tipo'] ?? [];
+    $pelotasCaracteristicasOpciones = $opcionesGestionadas['pelotas interactivas']['Características'] ?? [];
+    $ratonesTiposOpciones = $opcionesGestionadas['ratones y peluches']['Tipo'] ?? [];
+    $ratonesCaracteristicasOpciones = $opcionesGestionadas['ratones y peluches']['Características'] ?? [];
+    $tunelesDisenoOpciones = $opcionesGestionadas['túneles']['Diseño'] ?? [];
+    $tunelesMaterialOpciones = $opcionesGestionadas['túneles']['Material'] ?? [];
+    $tiposComederoOpciones = $opcionesGestionadas['comederos']['Tipo de comedero'] ?? [];
+    $rascadorMaterialOpciones = $opcionesGestionadas['rascadores']['Material'] ?? [];
+    $rascadorTiposOpciones = $opcionesGestionadas['rascadores']['Por tipo'] ?? [];
+    $ropaSexosOpciones = $opcionesGestionadas['ropa para gatos']['Por sexo'] ?? [];
+    $ropaTallasOpciones = $opcionesGestionadas['ropa para gatos']['Por talla'] ?? [];
+    $treatsSaboresOpciones = $opcionesGestionadas['treats para gatos']['Por sabor'] ?? [];
+    foreach (['camasColoresOpciones' => $subLower, 'rascadorColoresOpciones' => 'rascadores'] as $variable => $subColor) {
+        $coloresOriginales = array_column($$variable, 'hex', 'nombre');
+        $$variable = array_map(fn($nombre) => ['nombre'=>$nombre,'hex'=>$coloresOriginales[$nombre] ?? '#999999'], $opcionesGestionadas[$subColor]['Color'] ?? []);
+    }
+    $tiposOriginales = array_column($ropaTiposOpciones, 'extra', 'valor');
+    $ropaTiposOpciones = array_map(fn($valor) => ['label'=>$valor,'valor'=>$valor,'extra'=>$tiposOriginales[$valor] ?? ''], $opcionesGestionadas['ropa para gatos']['Por tipo'] ?? []);
+
     $esSeccionAlimentoSeco = $subLower === 'alimento seco';
     $esSeccionAlimentoHumedo = $subLower === 'alimento húmedo';
     $esSeccionSnacks = $subLower === 'snacks';

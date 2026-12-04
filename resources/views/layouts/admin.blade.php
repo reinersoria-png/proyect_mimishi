@@ -410,7 +410,7 @@
             'admin.pedidos.index'   => ['texto' => 'Pedidos', 'icono' => '🧾'],
             'admin.delivery.index'  => ['texto' => 'Delivery', 'icono' => '🚚'],
             'admin.promociones.index'=>['texto' => 'Promociones', 'icono' => '🏷️'],
-            'admin.reclamos.index'  => ['texto' => 'Reclamos', 'icono' => '⚠️'],
+            'admin.filtros.index'    => ['texto' => 'Filtros', 'icono' => '🔎'],
             'admin.reportes.index'  => ['texto' => 'Reportes', 'icono' => '📈'],
         ];
     @endphp
