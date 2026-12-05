@@ -441,7 +441,8 @@
     @yield('content')
 </main>
 
-<!-- FOOTER E-COMMERCE MIMISHI -->
+<!-- FOOTER E-COMMERCE MIMISHI (SOLO EN HOME) -->
+@if(request()->routeIs('home'))
 <footer class="site-footer">
     <div class="footer-main">
         <div class="footer-columns">
@@ -532,6 +533,7 @@
         </div>
     </div>
 </footer>
+@endif
 
 @include('partials.auth-modal')
 <script src="{{ asset('js/tienda-unificada.js') }}" defer></script>

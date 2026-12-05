@@ -900,7 +900,7 @@
                 'arenas-sanitarias' => 'Arena.png',
                 'camas'             => 'CamaGato.png',
                 'higiene'           => 'Higiene.png',
-                'juguetes'          => 'juguetes.webp',
+                'juguetes'          => 'juguetesMimishi.png',
             ];
         @endphp
         <div class="categories-grid">
@@ -1048,9 +1048,6 @@
                 <div class="footer-col">
                     <h4>Legales</h4>
                     <ul>
-                        <li><a href="{{ route('informacion') }}#politica-envio">Política de envío</a></li>
-                        <li><a href="{{ route('informacion') }}#politica-devoluciones">Política de cambios y devoluciones</a></li>
-                        <li><a href="{{ route('informacion') }}#politica-privacidad">Política de privacidad</a></li>
                         <li><a href="{{ route('informacion') }}#terminos-condiciones">Términos y condiciones</a></li>
                         <li><a href="{{ route('informacion') }}#terminos-promociones">Promociones</a></li>
                     </ul>
