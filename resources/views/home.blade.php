@@ -865,14 +865,14 @@
         <p class="brands-title">Las mejores marcas, en un solo lugar</p>
         @php
             $marcas = [
-                ['equilibrio.png', 'EQUILÍBRIO'],
-                ['taste-of-the-wild.png', 'Taste of the Wild'],
-                ['nd.png', 'N&D PRIME'],
-                ['petkit.png', 'PETKIT'],
-                ['leonardo.png', 'LEONARDO'],
-                ['tiki-cat.png', 'Tiki Cat'],
-                ['applaws.png', 'Applaws'],
-                ['monge.png', 'Monge'],
+                ['CoastalLogo.png', 'Coastal'],
+                ['RicocatLogo.png', 'Ricocat'],
+                ['MpetsLogo.png', 'M-Pets'],
+                ['RoyalcaninLogo.png', 'Royal Canin'],
+                ['TrixieLogo.png', 'Trixie'],
+                ['YeowwwLogo.png', 'Yeowww!'],
+                ['ZeecatLogo.png', 'Zee.Cat'],
+                ['ZoluxLogo.png', 'Zolux'],
             ];
         @endphp
         <div class="brands-marquee">
@@ -880,7 +880,7 @@
                 @for($loopGroup = 0; $loopGroup < 4; $loopGroup++)
                     @foreach($marcas as [$img, $nombre])
                         <div class="brand-card" {!! $loopGroup > 0 ? 'aria-hidden="true"' : '' !!}>
-                            <img src="{{ asset('images/marcas/' . $img) }}" alt="{{ $loopGroup === 0 ? $nombre : '' }}"
+                            <img src="{{ asset('images/home/' . $img) }}" alt="{{ $loopGroup === 0 ? $nombre : '' }}"
                                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                             <span class="brand-fallback" style="display:none;">{{ $nombre }}</span>
                         </div>
@@ -893,11 +893,25 @@
     <!-- DESCUBRIR POR CATEGORÍA -->
     <section id="categorias">
         <h2 class="categories-title">DESCUBRIR POR CATEGORÍA</h2>
+        @php
+            $imagenesCategorias = [
+                'accesorios'        => 'Accesorio.png',
+                'alimentos'         => 'Alimento.png',
+                'arenas-sanitarias' => 'Arena.png',
+                'camas'             => 'CamaGato.png',
+                'higiene'           => 'Higiene.png',
+                'juguetes'          => 'juguetes.webp',
+            ];
+        @endphp
         <div class="categories-grid">
             @forelse($categorias as $categoria)
+                @php
+                    $slugCat = \Illuminate\Support\Str::slug($categoria->nombre);
+                    $archivoCat = $imagenesCategorias[$slugCat] ?? 'general.webp';
+                @endphp
                 <a href="{{ route('productos.index', ['categoria'=>$categoria->id]) }}" class="category-card">
                     <div class="category-media">
-                        <img src="{{ asset('images/categorias/'.(in_array(\Illuminate\Support\Str::slug($categoria->nombre), ['alimentos','arenas-sanitarias','higiene','juguetes','camas','accesorios']) ? \Illuminate\Support\Str::slug($categoria->nombre) : 'general').'.webp') }}" alt="" loading="lazy">
+                        <img src="{{ asset('images/categorias/' . $archivoCat) }}" alt="{{ $categoria->nombre }}" loading="lazy">
                     </div>
                     <span class="category-name">{{ $categoria->nombre }}</span>
                 </a>
