@@ -599,6 +599,8 @@
         const subcategoriaInicial = @json($subcategoriaActual);
         const marcaInicial = @json($marcaActual);
         const filtrosIniciales = @json($filtrosActuales);
+        const filtrosInactivos = {{ \Illuminate\Support\Js::from($filtrosInactivos ?? []) }};
+        const subcategoriaGuardada = {{ \Illuminate\Support\Js::from(mb_strtolower(trim($producto->subcategoria ?? ''))) }};
 
         const selectCategoria = document.getElementById('categoria_id');
         const selectSubcategoria = document.getElementById('subcategoria');
@@ -797,7 +799,11 @@
             else if (usarValorInicial) selectMarca.value = marcaInicial || '';
             else if (selectMarca.value === 'MIMISHI') selectMarca.value = '';
 
-            const gruposFiltros = configCatalogo.filtrosPorSubcategoria[subLower] || null;
+            const gruposFiltros = {...(configCatalogo.filtrosPorSubcategoria[subLower] || {})};
+            const inactivos = subLower === subcategoriaGuardada ? filtrosInactivos : {};
+            Object.entries(inactivos).forEach(([grupo, valores]) => {
+                gruposFiltros[grupo] = [...new Set([...(gruposFiltros[grupo] || []), ...valores])];
+            });
             listaGruposFiltros.innerHTML = '';
 
             if (!gruposFiltros || Object.keys(gruposFiltros).length === 0) {
@@ -838,7 +844,7 @@
                     }
 
                     const span = document.createElement('span');
-                    span.textContent = opcionTexto;
+                    span.textContent = (inactivos[nombreGrupo] || []).includes(opcionTexto) ? `${opcionTexto} (inactivo)` : opcionTexto;
 
                     label.appendChild(checkbox);
                     label.appendChild(span);

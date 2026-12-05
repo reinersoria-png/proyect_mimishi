@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Producto;
 use App\Models\Categoria;
 use App\Models\Inventario;
+use App\Models\Filtro;
 use Illuminate\Validation\Rule;
 
 class ProductoController extends Controller
@@ -20,6 +21,19 @@ class ProductoController extends Controller
             $config['subcategoriasPorCategoria'][$nombre] = \App\Support\CatalogoConfig::subcategorias($nombre);
         }
         return $config;
+    }
+
+    private function filtrosInactivosAsignados(Producto $producto): array
+    {
+        if (!$producto->exists || !$producto->subcategoria) return [];
+        $resultado = [];
+        $asignados = $producto->filtros ?? [];
+        foreach (Filtro::where('subcategoria', mb_strtolower(trim($producto->subcategoria)))->where('activo', false)->get() as $filtro) {
+            if (in_array($filtro->valor, $asignados[$filtro->grupo] ?? [], true)) {
+                $resultado[$filtro->grupo][] = $filtro->valor;
+            }
+        }
+        return $resultado;
     }
 
     private function obtenerSiguientesSkusPorPrefijo(): array
@@ -84,6 +98,7 @@ class ProductoController extends Controller
 
         return view('admin.productos.form', [
             'producto' => $producto,
+            'filtrosInactivos' => $this->filtrosInactivosAsignados($producto),
             'categorias' => $categorias,
             'imagen' => $imagen,
             'configCatalogo' => $this->obtenerConfiguracionCatalogo(),
@@ -140,6 +155,13 @@ class ProductoController extends Controller
             $datos['marca'] = 'MIMISHI';
         }
         $permitidos = \App\Support\CatalogoConfig::opciones()['filtrosPorSubcategoria'][mb_strtolower($datos['subcategoria'])] ?? [];
+        // Una opción desactivada no puede asignarse a otro producto, pero el
+        // producto que ya la tenía puede conservarla o retirarla al editar.
+        if ($producto->exists && mb_strtolower(trim($producto->subcategoria ?? '')) === mb_strtolower(trim($datos['subcategoria']))) {
+            foreach ($this->filtrosInactivosAsignados($producto) as $grupo => $valores) {
+                $permitidos[$grupo] = array_values(array_unique(array_merge($permitidos[$grupo] ?? [], $valores)));
+            }
+        }
         $filtrosLimpios = [];
         foreach ($datos['filtros'] ?? [] as $grupo => $valores) {
             if (!isset($permitidos[$grupo]) || array_diff($valores ?? [], $permitidos[$grupo])) {

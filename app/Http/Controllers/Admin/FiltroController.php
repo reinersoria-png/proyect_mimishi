@@ -6,6 +6,7 @@ use App\Models\Filtro;
 use App\Models\Producto;
 use App\Support\CatalogoConfig;
 use Illuminate\Http\Request;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -43,10 +44,10 @@ class FiltroController extends Controller
     private function datos(Request $request, ?Filtro $filtro = null): array
     {
         $grupos = $this->grupos();
-        $sub = $filtro?->subcategoria ?? $request->input('subcategoria');
-        $grupo = $filtro?->grupo ?? $request->input('grupo');
+        $sub = $request->input('subcategoria');
+        $grupo = $request->input('grupo');
         if (!is_string($sub) || !is_string($grupo) || !in_array($grupo, $grupos[$sub] ?? [], true)) {
-            throw ValidationException::withMessages(['grupo'=>'Selecciona una subcategoría y grupo válidos.']);
+            throw ValidationException::withMessages(['grupo'=>'Selecciona una subcategoría y un grupo válidos.']);
         }
         $request->merge(['subcategoria'=>$sub,'grupo'=>$grupo]);
         $unico = Rule::unique('filtros','valor')->where(fn($q) => $q->where('subcategoria',$sub)->where('grupo',$grupo));
@@ -57,28 +58,52 @@ class FiltroController extends Controller
 
     public function store(Request $request)
     {
-        Filtro::create($this->datos($request));
+        $datos = $this->datos($request);
+        try {
+            Filtro::create($datos);
+        } catch (UniqueConstraintViolationException $e) {
+            throw ValidationException::withMessages(['valor'=>'Esta opción ya existe en la subcategoría y grupo seleccionados.']);
+        }
         return redirect()->route('admin.filtros.index')->with('success','Filtro registrado correctamente.');
     }
 
     public function update(Request $request, Filtro $filtro)
     {
         $datos = $this->datos($request,$filtro);
-        DB::transaction(function () use ($filtro,$datos) {
-            $actual = Filtro::whereKey($filtro->id)->lockForUpdate()->firstOrFail();
-            if ($actual->valor !== $datos['valor']) {
-                Producto::whereRaw('LOWER(subcategoria) = ?', [$actual->subcategoria])->chunkById(100, function($productos) use ($actual,$datos) {
-                    foreach ($productos as $producto) {
-                        $producto = Producto::whereKey($producto->id)->lockForUpdate()->firstOrFail();
-                        $atributos = $producto->filtros ?? [];
-                        if (!in_array($actual->valor,$atributos[$actual->grupo] ?? [],true)) continue;
-                        $atributos[$actual->grupo] = array_values(array_unique(array_map(fn($v) => $v === $actual->valor ? $datos['valor'] : $v, $atributos[$actual->grupo])));
-                        $producto->update(['filtros'=>$atributos]);
-                    }
-                });
-            }
-            $actual->update($datos);
-        },3);
+        try {
+            DB::transaction(function () use ($filtro, $datos) {
+                $actual = Filtro::whereKey($filtro->id)->lockForUpdate()->firstOrFail();
+                $cambiaUbicacion = $actual->subcategoria !== $datos['subcategoria'] || $actual->grupo !== $datos['grupo'];
+                $cambiaValor = $actual->valor !== $datos['valor'];
+
+                if ($cambiaUbicacion || $cambiaValor) {
+                    Producto::whereRaw('LOWER(TRIM(subcategoria)) = ?', [$actual->subcategoria])
+                        ->chunkById(100, function ($productos) use ($actual, $datos, $cambiaUbicacion) {
+                            foreach ($productos as $producto) {
+                                $producto = Producto::whereKey($producto->id)->lockForUpdate()->firstOrFail();
+                                if (mb_strtolower(trim($producto->subcategoria ?? '')) !== $actual->subcategoria) continue;
+                                $atributos = $producto->filtros ?? [];
+                                $valores = $atributos[$actual->grupo] ?? [];
+                                if (!is_array($valores) || !in_array($actual->valor, $valores, true)) continue;
+
+                                // No cambiar la clasificación de productos que ya usan la opción.
+                                if ($cambiaUbicacion) {
+                                    throw ValidationException::withMessages([
+                                        'grupo' => 'Este filtro ya está asignado a productos. Puedes editar su valor o estado. Para cambiar su subcategoría o grupo, retíralo primero de los productos o crea una nueva opción.',
+                                    ]);
+                                }
+                                $atributos[$actual->grupo] = array_values(array_unique(array_map(
+                                    fn ($v) => $v === $actual->valor ? $datos['valor'] : $v, $valores
+                                )));
+                                $producto->update(['filtros' => $atributos]);
+                            }
+                        });
+                }
+                $actual->update($datos);
+            }, 3);
+        } catch (UniqueConstraintViolationException $e) {
+            throw ValidationException::withMessages(['valor'=>'Esta opción ya existe en la subcategoría y grupo seleccionados.']);
+        }
         return redirect()->route('admin.filtros.index')->with('success','Filtro actualizado correctamente.');
     }
 }
